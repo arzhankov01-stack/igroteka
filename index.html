@@ -267,7 +267,7 @@ function paint(){
   if(ACC.state==='loading'){p.classList.add('load');t.textContent='Проверяю доступ…'}
   else if(ACC.state==='preview'){t.textContent='Превью'}
   else if(ACC.state==='trial'){t.textContent='Бесплатно ещё '+left(ACC.trial_until-nowSrv());note=`<div class="note fade"><div><b>Пробный период: 2 дня бесплатно</b>Потом 50 ⭐ в месяц. Можно оформить заранее.</div><button class="btn star" data-pay>50 ⭐</button></div>`}
-  else if(ACC.state==='active'){t.textContent='Подписка до '+fmtDate(ACC.paid_until)}
+  else if(ACC.state==='active'){t.textContent=ACC.free?'Бесплатный доступ ∞':'Подписка до '+fmtDate(ACC.paid_until)}
   else if(ACC.state==='expired'){p.classList.add('exp');t.textContent='Доступ закончился';note=`<div class="note"><div><b>Бесплатные 2 дня закончились</b>Оформи подписку, чтобы играть дальше.</div><button class="btn star" data-pay>50 ⭐</button></div>`}
   else if(ACC.state==='outside'){p.classList.add('exp');t.textContent='Откройте в Telegram';note=`<div class="note"><div><b>Игры работают внутри Telegram</b>${CFG.bot?`Откройте бота @${CFG.bot} и нажмите «Играть».`:'Откройте бота и нажмите «Играть».'}</div>${CFG.bot?`<a class="btn" href="https://t.me/${CFG.bot}">Открыть</a>`:''}</div>`}
   else if(ACC.state==='error'){p.classList.add('exp');t.textContent='Нет связи';note=`<div class="note"><div><b>${ACC.msg||'Ошибка'}</b>Проверьте интернет и попробуйте ещё раз.</div><button class="btn ghost" data-retry>Повторить</button></div>`}
