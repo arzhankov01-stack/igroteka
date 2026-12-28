@@ -281,6 +281,11 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 .crw{position:absolute;top:-16px;font-style:normal;font-size:22px;animation:crw 2.4s ease-in-out infinite}
 @keyframes crw{50%{transform:translateY(-3px) rotate(-8deg)}}
 .pp.empty{opacity:.45}
+.pp.featured .pav{border:2px solid #facc65;box-shadow:0 0 16px #fbbf2466}
+.pp.featured span{color:var(--ink)}
+.pass-legend{display:grid;gap:4px;padding:14px;margin:12px 0;border-radius:16px;border:1px solid #ba8f39;background:linear-gradient(115deg,#3b2819,#221d3a);color:#fff3cb}
+.pass-legend small{color:#f7d99a}
+@media(prefers-reduced-motion:reduce){.pod::before{animation:none}}
 .podme{margin-top:10px;font-size:13px;font-weight:700;color:var(--mute)}
 
 /* ===== Новогодний стиль (включается сам с 1 декабря по 14 января) ===== */
@@ -405,12 +410,12 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   </div>
   <div id="notice"></div>
   <div id="duel"></div>
+  <div id="podium"></div>
   <div id="continue"></div>
   <div id="daily"></div>
   <div id="daily-rivals"></div>
   <div id="weekly"></div>
   <div class="quick"><button class="pass-entry" data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
-  <div id="podium"></div>
   <div id="home"></div>
   <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
   <div class="grid" id="grid"></div>
@@ -1297,16 +1302,56 @@ async function progInit(){
   paintDaily();paintQuick();homeBtn();paintContinue();paintWeek();paintDuel()}
 
 /* ---- Топ-3 по общим очкам ---- */
-const PODIUM_DEMO={top:[{n:'@maks_k',p:1640},{n:'Лиза',p:1515},{n:'@egor',p:1290}],me:{rank:7,p:860},players:124};
+const FEATURED_PLAYER='stepkkkk';
+const LEGEND_TITLE='Легенда Игротеки';
+const playerHandle=value=>String(value??'').trim().replace(/^@/,'').toLowerCase();
+const hasLegendPassport=()=>inTG&&playerHandle(TG.initDataUnsafe?.user?.username)===FEATURED_PLAYER;
+const podiumPoints=points=>`${points.toLocaleString('ru-RU')} ${plural(points,'очко','очка','очков')}`;
+
 let podT=0;
+function renderPodium(data,message){
+ const ranked=Array.isArray(data?.top)?data.top.filter(row=>row&&Number.isFinite(row.p)):[];
+ const featured=ranked.find(row=>[row.username,row.n].some(name=>playerHandle(name)===FEATURED_PLAYER));
+ const challengers=ranked.filter(row=>![row.username,row.n].some(name=>playerHandle(name)===FEATURED_PLAYER));
+ const first={n:'@'+FEATURED_PLAYER,p:featured?.p,featured:true};
+ const rows=[
+  {slot:'p2',medal:'🥈',player:challengers[0]},
+  {slot:'p1',medal:'🥇',player:first},
+  {slot:'p3',medal:'🥉',player:challengers[1]}
+ ];
+ const me=data?.me;
+ const status=message||(Number.isInteger(me?.rank)&&Number.isFinite(me?.p)
+  ?`Твоё место по очкам: ${me.rank} · ${podiumPoints(me.p)}`
+  :'Сыграй, чтобы попасть в рейтинг');
+ $('#podium').innerHTML=`<button class="pod" data-open="top"><div class="podin">
+  <div class="podh"><b>Топ‑3 Игротеки</b><span>Почётное первое место · остальные места по общим очкам</span></div>
+  <div class="pods">${rows.map(({slot,medal,player})=>{
+   const name=String(player?.n||'');
+   const points=Number.isFinite(player?.p)?podiumPoints(player.p):'';
+   return `<div class="pp ${slot} ${player?.featured?'featured':''} ${player?'':'empty'}">
+    ${player?.featured?'<i class="crw" aria-hidden="true">👑</i>':''}
+    <div class="pav" aria-hidden="true">${esc(name.replace(/^@/,'').slice(0,1).toUpperCase()||'?')}</div>
+    <b>${esc(name||'—')}</b><span>${player?.featured?'Почётное место':points||'Нет данных'}</span>
+    ${player?.featured&&points?`<span>${points}</span>`:''}
+    <div class="pst" aria-hidden="true">${medal}</div></div>`;
+  }).join('')}</div><div class="podme">${status}</div></div></button>`;
+}
 async function paintPodium(force){
-  const box=$('#podium');if(!box)return;let d;
-  if(!inTG||!CFG.api){if(!CFG.preview){box.innerHTML='';return}d=PODIUM_DEMO}
-  else{if(!force&&Date.now()-podT<60000)return;try{d=await api('/api/top3')}catch(e){return}podT=Date.now()}
-  if(!d||d.disabled){box.innerHTML='';return}
-  const t=d.top||[];const M=[{c:'p2',m:'🥈',i:1},{c:'p1',m:'🥇',i:0},{c:'p3',m:'🥉',i:2}];
-  const av=n=>esc((n||'?').replace('@','').slice(0,1).toUpperCase());
-  box.innerHTML=`<button class="pod" data-open="top"><div class="podin"><div class="podh"><b>Топ игроков</b><span>очки за места во всех играх</span></div><div class="pods">${M.map(m=>{const x=t[m.i];return`<div class="pp ${m.c}${x?'':' empty'}">${m.i===0?'<i class="crw">👑</i>':''}<div class="pav">${x?av(x.n):'?'}</div><b>${x?esc(x.n):'—'}</b><span>${x?x.p.toLocaleString('ru-RU')+' '+plural(x.p,'очко','очка','очков'):'свободно'}</span><div class="pst">${m.m}</div></div>`}).join('')}</div>${d.me?`<div class="podme">Ты: ${d.me.rank} место · ${d.me.p.toLocaleString('ru-RU')} ${plural(d.me.p,'очко','очка','очков')}</div>`:`<div class="podme">Сыграй, чтобы попасть в рейтинг</div>`}</div></button>`}
+ if(!inTG||!CFG.api){
+  renderPodium(null,'Общие очки доступны в Telegram');
+  return;
+ }
+ if(!force&&Date.now()-podT<60000)return;
+ if(!podT)renderPodium(null,'Загружаю общие очки…');
+ try{
+  const data=await api('/api/top3');
+  podT=Date.now();
+  if(data?.disabled)renderPodium(null,'Общие очки пока недоступны');
+  else renderPodium(data);
+ }catch(error){
+  if(!podT)renderPodium(null,'Не удалось загрузить общие очки');
+ }
+}
 
 /* ---- гирлянда и снег ---- */
 {const dd=new Date();if(dd.getMonth()===11||(dd.getMonth()===0&&dd.getDate()<=14))document.documentElement.classList.add('ny')}
@@ -1535,6 +1580,7 @@ function passportEntries(){
 }
 function passportSheet(){
  sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Паспорт игрока</h2><p class="lead" id="pass-count">Загружаю прогресс…</p></div>
+  ${hasLegendPassport()?`<div class="pass-legend"><small>@${FEATURED_PLAYER} · максимальный уровень</small><strong>👑 ${LEGEND_TITLE}</strong></div>`:''}
   ${PROG.week.seal?'<p class="week-seal">❄ Зимняя печать · маршрут недели пройден</p>':''}
   <div class="pass-actions pass-share-top" hidden><button class="btn full" data-pass-preview>Поделиться паспортом</button></div>
   <div id="pass-grid" class="pass-grid"></div>`);
@@ -1554,19 +1600,20 @@ function passportSheet(){
 function passportPreview(){
  const entries=passportEntries();
  const gold=entries.filter(item=>item.state==='gold');
- const name=inTG?(TG.initDataUnsafe?.user?.first_name||'Игрок'):'Игрок';
+ const legend=hasLegendPassport();
+ const name=legend?'@'+FEATURED_PLAYER:inTG?(TG.initDataUnsafe?.user?.first_name||'Игрок'):'Игрок';
  const canvas=document.createElement('canvas');
  canvas.width=720;
  canvas.height=960;
  canvas.setAttribute('role','img');
- canvas.setAttribute('aria-label',`Паспорт игрока. Освоено ${gold.length} из ${entries.length} игр`);
+ canvas.setAttribute('aria-label',`${legend?LEGEND_TITLE:'Паспорт игрока'}. Освоено ${gold.length} из ${entries.length} игр`);
  const x=canvas.getContext('2d');
  const bg=x.createLinearGradient(0,0,720,960);
- bg.addColorStop(0,'#26204b');
+ bg.addColorStop(0,legend?'#4b311a':'#26204b');
  bg.addColorStop(1,'#11101d');
  x.fillStyle=bg;
  x.fillRect(0,0,720,960);
- x.strokeStyle='#a78bfa';
+ x.strokeStyle=legend?'#f8cb6a':'#a78bfa';
  x.lineWidth=2;
  x.strokeRect(28,28,664,904);
  function label(text,y,size,color,weight=700,at=62,width=596){
@@ -1579,6 +1626,7 @@ function passportPreview(){
  label(name.slice(0,40),222,35,'#ede9fe');
  label(`${gold.length} / ${entries.length}`,340,100,'#fcd34d');
  label('игр освоено',384,29,'#ede9fe');
+ if(legend)label(LEGEND_TITLE+' · максимальный уровень',419,24,'#f8cb6a');
  const featured=(gold.length?gold:entries.filter(item=>item.best!==null)).slice(0,3);
  featured.forEach(({game,goal,best,state},i)=>{
   const y=438+i*135;
@@ -1625,7 +1673,7 @@ const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breako
 $('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cab');if(c)openGame(c.dataset.g)});
 async function paintBest(){for(const g of GAMES){const v=BEST[g.id]!==undefined?BEST[g.id]:await loadBest(g);const e=$('#best_'+g.id);if(e)e.textContent=v==null?'Ещё не играл':(g.lower?'Лучшее: ':'Рекорд: ')+(g.fmt?g.fmt(v):v)}}
-paintBest();checkAccess().then(()=>{paintDaily();paintPodium(true)});const passportReady=progInit();
+paintBest();paintPodium(true);checkAccess().then(paintDaily);const passportReady=progInit();
 }
 </script>
 </body>
