@@ -446,7 +446,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
  @keyframes cover-sweep{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
 }
 @media(prefers-reduced-motion:no-preference){
- .foil-tilt-on :is(.foil-visible,[data-foil]):not(.foil-active){
+ .foil-tilt-on [data-foil]:not(.foil-active){
   --foil-x:var(--tilt-x);--foil-y:var(--tilt-y);
   --foil-med-x:var(--tilt-med-x);--foil-med-y:var(--tilt-med-y)
  }
@@ -454,17 +454,29 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   transform:perspective(840px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
   transition:transform .12s ease-out
  }
- .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):is(.cab,.pass-entry,.pass-stamp):not(.foil-active,:active){
-  transform:perspective(840px) rotateX(var(--tilt-card-rx)) rotateY(var(--tilt-card-ry));
-  transition:transform .12s ease-out
- }
- .foil-tilt-on .foil-frame:not(.foil-active)>.foil-surface::after,
- .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):not(.foil-active):is(.pass-entry)::after,
- .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]).cab:not(.foil-active) .scr::after,
- .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):not(.foil-active).pass-stamp::before{opacity:1}
+ .foil-tilt-on .foil-frame:not(.foil-active)>.foil-surface::after{opacity:1}
  .foil-tilt-on .foil-frame:not(.foil-active) .cover-medallion{transform:translate(var(--foil-med-x),var(--foil-med-y))}
 }
 #menu>.pass-tilt{margin:8px 0 0}
+.card-motion{min-width:0;position:relative}
+.card-motion-inner{min-width:0;height:100%}
+.card-motion-inner>:is(.cab,.pass-stamp,.pass-entry){width:100%;height:100%}
+.quick>.card-motion{grid-column:1/-1}
+@media(prefers-reduced-motion:no-preference){
+ .card-motion-inner{transition:transform .19s ease-out}
+ .card-motion.sensor-card .card-motion-inner{transition-duration:.12s}
+ .sensor-card [data-foil]:not(.foil-active):is(.pass-entry)::after,
+ .sensor-card .cab:not(.foil-active) .scr::after,
+ .sensor-card .pass-stamp:not(.foil-active)::before{opacity:1}
+}
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ .card-motion:not(.sensor-card) [data-foil]:not(.foil-active){
+  --foil-x:50%;--foil-y:var(--scroll-foil-y,50%);
+ }
+ .card-motion:not(.sensor-card) [data-foil]:not(.foil-active):is(.pass-entry)::after,
+ .card-motion:not(.sensor-card) .cab:not(.foil-active) .scr::after,
+ .card-motion:not(.sensor-card) .pass-stamp:not(.foil-active)::before{opacity:.64}
+}
 </style>
 </head>
 <body>
@@ -489,7 +501,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   <div id="daily"></div>
   <div id="daily-rivals"></div>
   <div id="weekly"></div>
-  <div class="quick"><button class="pass-entry" data-foil data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
+  <div class="quick"><div class="card-motion"><div class="card-motion-inner"><button class="pass-entry" data-foil data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button></div></div><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
   <button type="button" class="pass-tilt" data-pass-tilt aria-pressed="false" hidden>Включить наклон телефона</button>
   <div id="home"></div>
   <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
@@ -555,12 +567,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pay]'))pay();if
 const STAR='<svg class="bigstar" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff9f00"/></linearGradient></defs><path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.2 29.4L50 71.3 23.6 86.3l6.2-29.4L7.5 36.7l29.9-3.3z" fill="url(#sg)" stroke="#c97800" stroke-width="3" stroke-linejoin="round"/><path d="M38 40l4 4M58 40l-4 4" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/><path d="M40 56q10 8 20 0" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/></svg>';
 function sheet(html){
  const body=$('#sheetBody');
- body.querySelectorAll('[data-foil]').forEach(foil=>observedFoils?.unobserve(foil));
  body.innerHTML=html;
  $('#sheet').classList.add('on');$('#shade').classList.add('on');
- observeFoils(body);
+ refreshCardMotion();
 }
-function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');releasePointerFoil()}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');releasePointerFoil();refreshCardMotion()}
 $('#shade').addEventListener('click',closeSheet);
 function paywall(){
   if(ACC.state==='outside')return sheet(`<h2>Откройте в Telegram</h2><p class="lead">Игры и подписка работают внутри Telegram.</p>${CFG.bot?`<a class="btn full" href="https://t.me/${CFG.bot}">Открыть @${CFG.bot}</a>`:''}`);
@@ -1758,18 +1769,53 @@ const telegramOrientation=inTG&&TG.DeviceOrientation;
 let tiltMode='',tiltPending=false,telegramTiltUnavailable=false;
 let tiltOrigin=null,tiltPosition=null,tiltFrameId=0;
 let tiltOptOut=lsGet('foilTilt')==='off';
-let observedFoils;
+const movingCards=new Set();
+let cardFrame=0;
 
-function observeFoils(root){
- if(!observedFoils)return;
- root.querySelectorAll('[data-foil]').forEach(foil=>observedFoils.observe(foil));
+function refreshCardMotion(){
+ if(cardFrame)return;
+ cardFrame=requestAnimationFrame(()=>{
+  cardFrame=0;
+  const next=new Set();
+  if(!foilPreference.matches&&!document.hidden&&!$('#stage').classList.contains('on')){
+   const layer=$('#sheet.on')||$('#menu');
+   const bounds=layer.id==='sheet'?layer.getBoundingClientRect():null;
+   const top=bounds?Math.max(0,bounds.top):0;
+   const bottom=bounds?Math.min(innerHeight,bounds.bottom):innerHeight;
+   const center=(top+bottom)/2;
+   const halfHeight=Math.max(1,(bottom-top)/2);
+   layer.querySelectorAll('.card-motion').forEach(slot=>{
+    const rect=slot.getBoundingClientRect();
+    if(rect.bottom<=top||rect.top>=bottom)return;
+    next.add(slot);
+    const depth=Math.max(-1,Math.min(1,(rect.top+rect.height/2-center)/halfHeight));
+    const sensor=tiltRoot.classList.contains('foil-tilt-on')?tiltPosition:null;
+    if(!sensor&&!coarseFoilPointer.matches)return;
+    const rx=sensor?-sensor.y*10:depth*5;
+    const ry=sensor?sensor.x*12:0;
+    slot.firstElementChild.style.transform=`perspective(620px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    slot.classList.toggle('sensor-card',!!sensor);
+    slot.style.setProperty('--scroll-foil-y',(50+depth*43).toFixed(1)+'%');
+   });
+  }
+  for(const slot of movingCards){
+   if(next.has(slot)&&(tiltRoot.classList.contains('foil-tilt-on')||coarseFoilPointer.matches))continue;
+   slot.firstElementChild.style.removeProperty('transform');
+   slot.style.removeProperty('--scroll-foil-y');
+   slot.classList.remove('sensor-card');
+  }
+  movingCards.clear();
+  next.forEach(slot=>movingCards.add(slot));
+ });
 }
+
 function resetFoilTilt(){
  cancelAnimationFrame(tiltFrameId);
  tiltFrameId=0;
  tiltOrigin=null;
  tiltPosition=null;
  tiltRoot.classList.remove('foil-tilt-on');
+ refreshCardMotion();
 }
 function applyPhoneTilt(beta,gamma){
  if(foilPreference.matches||document.hidden||$('#stage').classList.contains('on'))return;
@@ -1793,11 +1839,10 @@ function applyPhoneTilt(beta,gamma){
   tiltRoot.style.setProperty('--tilt-y',(50+y*47).toFixed(1)+'%');
   tiltRoot.style.setProperty('--tilt-rx',(-y*10).toFixed(2)+'deg');
   tiltRoot.style.setProperty('--tilt-ry',(x*10).toFixed(2)+'deg');
-  tiltRoot.style.setProperty('--tilt-card-rx',(-y*9).toFixed(2)+'deg');
-  tiltRoot.style.setProperty('--tilt-card-ry',(x*9).toFixed(2)+'deg');
   tiltRoot.style.setProperty('--tilt-med-x',(x*9).toFixed(1)+'px');
   tiltRoot.style.setProperty('--tilt-med-y',(y*9).toFixed(1)+'px');
   tiltRoot.classList.add('foil-tilt-on');
+  refreshCardMotion();
  });
 }
 function onBrowserTilt(event){
@@ -1887,12 +1932,11 @@ foilPreference.addEventListener('change',()=>{
 });
 document.addEventListener('visibilitychange',resetFoilTilt);
 function initFoilTilt(){
- if('IntersectionObserver' in window){
-  observedFoils=new IntersectionObserver(entries=>{
-   for(const entry of entries)entry.target.classList.toggle('foil-visible',entry.isIntersecting);
-  });
-  observeFoils($('#menu'));
- }else tiltRoot.classList.add('foil-all');
+ addEventListener('scroll',refreshCardMotion,{capture:true,passive:true});
+ addEventListener('resize',refreshCardMotion,{passive:true});
+ coarseFoilPointer.addEventListener('change',refreshCardMotion);
+ foilPreference.addEventListener('change',refreshCardMotion);
+ refreshCardMotion();
  new MutationObserver(resetFoilTilt).observe($('#stage'),{attributes:true,attributeFilter:['class']});
  if(!tiltOptOut)startFoilTilt(false);
  paintTiltButtons();
@@ -1920,11 +1964,11 @@ function passportSheet(){
   const entries=passportEntries();
   const total=entries.filter(item=>item.state==='gold').length;
   $('#pass-count').textContent=`Освоено ${total} из ${entries.length} игр`;
-  grid.innerHTML=entries.map(({game,best,goal,state},i)=>`<button class="pass-stamp ${state}" data-foil data-pass-game="${game.id}" style="--stamp:${game.c};--delay:${Math.min(i,8)*28}ms">
+  grid.innerHTML=entries.map(({game,best,goal,state},i)=>`<div class="card-motion"><div class="card-motion-inner"><button class="pass-stamp ${state}" data-foil data-pass-game="${game.id}" style="--stamp:${game.c};--delay:${Math.min(i,8)*28}ms">
    <small>${state==='gold'?'Освоено':state==='played'?'Попробовано':'Не сыграно'}</small><b>${game.name}</b>
    <span>${best===null?'': 'Рекорд: '+fmtV(game,best)}</span><span>${goal?.d||''}</span>
-   </button>`).join('');
-  observeFoils(grid);
+   </button></div></div>`).join('');
+  refreshCardMotion();
   $('.pass-actions').hidden=false;
  });
 }
@@ -2003,7 +2047,7 @@ function passportPreview(){
 /* ================= menu ================= */
 const LOCK='<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breakout','word','sudoku','memory','mines','battle','ttt','fifteen','reaction','clicker','nim','pulse','circuit'];GAMES.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
-$('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-foil data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
+$('#grid').innerHTML=GAMES.map((g,i)=>`<div class="card-motion"><div class="card-motion-inner"><button class="cab" data-foil data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button></div></div>`).join('');
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cab');if(c)openGame(c.dataset.g)});
 async function paintBest(){for(const g of GAMES){const v=BEST[g.id]!==undefined?BEST[g.id]:await loadBest(g);const e=$('#best_'+g.id);if(e)e.textContent=v==null?'Ещё не играл':(g.lower?'Лучшее: ':'Рекорд: ')+(g.fmt?g.fmt(v):v)}}
 initFoilTilt();paintBest();paintPodium(true);checkAccess().then(paintDaily);const passportReady=progInit();
