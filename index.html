@@ -317,6 +317,42 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 #snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5;display:none}
 .ny #snow{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cab{opacity:1;transform:none}}
+.quick .pass-entry{grid-column:1/-1;background:linear-gradient(115deg,#342458,#242349);color:#fff;border:1px solid #a78bfa}
+.quick .pass-entry span{color:#e9d5ff}
+.pass-head{position:relative;padding-inline:30px}
+.pass-close{position:absolute;right:0;top:-6px;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:24px}
+.pass-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.pass-stamp{position:relative;overflow:hidden;display:grid;align-content:start;gap:5px;text-align:left;padding:12px;border:1px dashed var(--line);border-radius:16px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.pass-stamp small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.pass-stamp span{font-size:12px;color:var(--mute)}
+.pass-stamp span:empty{display:none}
+.pass-stamp.played{border:1px solid var(--stamp);background:color-mix(in srgb,var(--stamp) 13%,var(--card))}
+.pass-stamp.gold{border:1px solid #b9862a;background:color-mix(in srgb,#fbbf24 23%,var(--card));animation:passport-stamp .45s backwards;animation-delay:var(--delay)}
+.pass-stamp.gold::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff5 50%,transparent 70%);animation:passport-glint .9s .35s both}
+.pass-actions{margin-top:14px}
+.pass-share-top{margin-bottom:14px}
+.pass-share [hidden]{display:none}
+.pass-share{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#pass-picture canvas{display:block;width:min(100%,360px);height:auto;margin:12px auto;border-radius:16px}
+.code-hint{text-align:center;font-weight:700}
+.code-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,320px)}
+.code-pad,.circuit-cell{min-width:0;aspect-ratio:1;border-radius:16px;color:#fff;font-size:clamp(22px,7vw,46px);background:#292444;border:2px solid #a78bfa;touch-action:manipulation;transition:background .15s,box-shadow .15s}
+.code-pad:nth-child(2){border-color:#f472b6}
+.code-pad:nth-child(3){border-color:#34d399}
+.code-pad:nth-child(4){border-color:#fbbf24}
+.code-pad.lit{background:#e9d5ff;color:#241744;box-shadow:0 0 24px #a855f7}
+.circuit-board{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.circuit-cell{border-color:#36615e;background:#172b30;color:#abc8c4}
+.circuit-cell.lit{background:#5eead4;color:#123833;box-shadow:0 0 12px #14b8a680}
+.game-art{display:grid;place-content:center;align-content:center;gap:7px;height:100%}
+.game-art i{display:block;width:23px;height:23px;border-radius:8px;background:#ffffff35;border:1px solid #fff9}
+.pulse-art{grid-template-columns:repeat(2,23px)}
+.pulse-art i:nth-child(2){background:#f5d0fe;box-shadow:0 0 15px #f0abfc}
+.circuit-art{grid-template-columns:repeat(3,23px)}
+.circuit-art i:nth-child(2n){background:#99f6e4;box-shadow:0 0 10px #5eead4}
+@keyframes passport-stamp{from{transform:rotate(-5deg) scale(1.09);opacity:0}to{transform:none;opacity:1}}
+@keyframes passport-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.pass-stamp.gold,.pass-stamp.gold::after{animation:none}.pass-stamp.gold::after{display:none}.code-pad,.circuit-cell{transition:none}}
 </style>
 </head>
 <body>
@@ -324,7 +360,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   <div class="top"><div class="brand"><i></i><svg class="hat bh" viewBox="0 0 44 30"><path d="M4 24C8 10 20 2 34 6c4 1 6 5 5 9-3-4-8-5-11-3C22 16 16 22 14 26z" fill="#e5384b"/><path d="M34 6c4 1 6 5 5 9" fill="none" stroke="#b81d33" stroke-width="2"/><rect x="2" y="21" width="24" height="8" rx="4" fill="#fff"/><circle cx="39" cy="16" r="4.5" fill="#fff"/></svg>Игротека</div><div class="pill load" id="pill"><span class="d"></span><span id="pillT">Проверяю доступ…</span></div></div>
   <div class="hero">
     <div class="bulbs"></div>
-    <h1>18 игр в одном кармане</h1>
+    <h1>20 игр в одном кармане</h1>
     <p>Залипательные мини-игры прямо в Telegram</p>
     <span class="nybadge">🎄 С Новым годом!</span>
     <div class="fl t2048"><svg class="hat" viewBox="0 0 44 30"><path d="M4 24C8 10 20 2 34 6c4 1 6 5 5 9-3-4-8-5-11-3C22 16 16 22 14 26z" fill="#e5384b"/><path d="M34 6c4 1 6 5 5 9" fill="none" stroke="#b81d33" stroke-width="2"/><rect x="2" y="21" width="24" height="8" rx="4" fill="#fff"/><circle cx="39" cy="16" r="4.5" fill="#fff"/></svg>2048</div>
@@ -337,9 +373,9 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   <div id="notice"></div>
   <div id="podium"></div>
   <div id="daily"></div>
-  <div class="quick"><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
+  <div class="quick"><button class="pass-entry" data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
   <div id="home"></div>
-  <div class="sec"><h2>Игры · 18</h2><span id="secHint">Нажми, чтобы играть</span></div>
+  <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -407,7 +443,7 @@ function paywall(){
   if(ACC.state==='outside')return sheet(`<h2>Откройте в Telegram</h2><p class="lead">Игры и подписка работают внутри Telegram.</p>${CFG.bot?`<a class="btn full" href="https://t.me/${CFG.bot}">Открыть @${CFG.bot}</a>`:''}`);
   if(ACC.state==='error')return sheet(`<h2>Нет связи с сервером</h2><p class="lead">${ACC.msg||''}. Проверьте интернет.</p><button class="btn full" data-retry onclick="">Повторить</button>`);
   sheet(`${STAR}<h2>Все игры без ограничений</h2><p class="lead">${ACC.state==='expired'?'Бесплатные 2 дня закончились.':'Подписка откроет игры сразу.'}</p>
-   <ul class="perks"><li><i>✓</i>18 игр, новые будут добавляться</li><li><i>✓</i>Испытание дня, достижения и рейтинг с друзьями</li><li><i>✓</i>Рекорды сохраняются на всех устройствах</li><li><i>✓</i>Отмена в любой момент</li></ul>
+   <ul class="perks"><li><i>✓</i>20 игр, новые будут добавляться</li><li><i>✓</i>Испытание дня, достижения и рейтинг с друзьями</li><li><i>✓</i>Рекорды сохраняются на всех устройствах</li><li><i>✓</i>Отмена в любой момент</li></ul>
    <button class="btn star full" data-pay id="payBtn">Оформить за 50 ⭐ в месяц</button>
    <p class="fine">Подписка продлевается автоматически каждые 30 дней. Отменить можно в настройках Telegram, в разделе «Мои звёзды».</p>`)}
 let paying=false;
@@ -434,7 +470,14 @@ function finish(g,val,o={}){const {title='Игра окончена',label,win}=
   let rec=false;if(val!=null&&(g.lower?win:true)&&better(g,val)&&(g.lower||val>0)){BEST[g.id]=val;store.set('best_'+g.id,val);rec=true;showBest(g);paintBest()}
   hap(rec||win?'ok':'err');
   $('#overBox').innerHTML=`${rec?'<div class="newrec">Новый рекорд!</div>':''}<h3>${title}</h3><div class="big">${val==null?'—':g.fmt?g.fmt(val):val}</div><div class="rec">${label||'очков'} · рекорд ${BEST[g.id]==null?'—':g.fmt?g.fmt(BEST[g.id]):BEST[g.id]}</div><div class="row"><button class="btn ghost" data-menu>Меню</button><button class="btn" data-again>Ещё раз</button></div><button class="lbb" data-lbcur>🏆 Рейтинг и друзья</button>`;
-  $('#over').classList.add('on');if(rec&&!RM)confetti();onFinish(g,val,o)}
+  $('#over').classList.add('on');if(rec&&!RM)confetti();onFinish(g,val,o);
+  const stamp=passportEntries().find(item=>item.game===g);
+  if(stamp?.goal){
+   const next=el('p','lead');
+   next.textContent=stamp.state==='gold'?'Печать в паспорте: '+stamp.goal.n:'Цель для печати: '+stamp.goal.d;
+   $('#overBox .rec').after(next);
+  }
+}
 $('#over').addEventListener('click',e=>{if(e.target.closest('[data-again]')){$('#over').classList.remove('on');restart()}if(e.target.closest('[data-menu]'))closeGame()});
 function restart(){if(cleanup)cleanup();const play=$('#play');play.innerHTML='';setScore(0);let recT;const g=cur;cleanup=g.start(play,{ach:k=>{if(cur===g)achCheck({type:'ach',g,key:k})},record:v=>{if(cur===g&&better(g,v)){BEST[g.id]=v;showBest(g);clearTimeout(recT);recT=setTimeout(()=>store.set('best_'+g.id,v),2000);achCheck({type:'record',g,val:v})}},score:v=>{if(cur===g){setScore(v);onScore(g,v)}},finish:(v,o)=>{if(cur===g&&!$('#over').classList.contains('on'))finish(g,v,o)}})||null}
 async function openGame(id){
@@ -910,7 +953,120 @@ const GAMES=[
    if(n===0){streak++;ctx.score(streak);hap('ok');toast('Бот взял последнюю — победа!');setTimeout(round,900);return}
    busy=false;draw();h.textContent=`Бот взял ${m}. Спичек: ${n} · серия: ${streak}`});
   seg.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;lvl=t.dataset.l;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));streak=0;ctx.score(0);round()});
-  round()}}
+  round()}},
+{id:'pulse',name:'Неоновый код',desc:'Запомни сигнал и повтори его по памяти',c:'#a855f7',c2:'#6d28d9',
+ art:'<div class="game-art pulse-art"><i></i><i></i><i></i><i></i></div>',
+ start(root,ctx){
+  const hint=el('p','code-hint'),board=el('div','code-board');
+  hint.setAttribute('aria-live','polite');
+  const keys=['●','▲','■','◆'];
+  const pads=keys.map((key,i)=>{
+   const pad=el('button','code-pad',key);
+   pad.setAttribute('aria-label',['Круг','Треугольник','Квадрат','Ромб'][i]);
+   board.append(pad);
+   return pad;
+  });
+  const start=el('button','btn','Начать');
+  root.append(hint,board,start);
+  const pattern=[];
+  let round=0,index=0,timer,accepting=false;
+  function showNext(){
+   accepting=false;
+   pattern.push(Math.floor(Math.random()*4));
+   hint.textContent='Запоминай · '+pattern.length+' сигналов';
+   let step=0;
+   function flash(){
+    if(step===pattern.length){
+     index=0;
+     accepting=true;
+     hint.textContent='Теперь повтори';
+     return;
+    }
+    const pad=pads[pattern[step++]];
+    pad.classList.add('lit');
+    timer=setTimeout(()=>{
+     pad.classList.remove('lit');
+     timer=setTimeout(flash,150);
+    },Math.max(260,530-round*22));
+   }
+   timer=setTimeout(flash,500);
+  }
+  pads.forEach((pad,i)=>pad.onclick=()=>{
+   if(!accepting)return;
+   if(pattern[index]!==i){
+    accepting=false;
+    ctx.finish(round,{title:'Код прерван',label:'раундов'});
+    return;
+   }
+   hap('light');
+   if(++index===pattern.length){
+    ctx.score(++round);
+    showNext();
+   }
+  });
+  hint.textContent='Повтори порядок вспышек. Каждый раунд добавляет один сигнал.';
+  start.onclick=()=>{start.remove();showNext()};
+  return ()=>clearTimeout(timer);
+ }},
+{id:'circuit',name:'Световая сеть',desc:'Гаси клетки и их соседей, пока есть ходы',c:'#14b8a6',c2:'#0f766e',
+ art:'<div class="game-art circuit-art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+ start(root,ctx){
+  const size=4,lights=Array(size*size).fill(false);
+  const hint=el('p','code-hint'),board=el('div','code-board circuit-board');
+  hint.setAttribute('aria-live','polite');
+  const cells=lights.map((_,i)=>{
+   const cell=el('button','circuit-cell');
+   cell.setAttribute('aria-label','Строка '+(Math.floor(i/size)+1)+', столбец '+(i%size+1));
+   board.append(cell);
+   return cell;
+  });
+  root.append(hint,board);
+  let cleared=0,moves=0,ended=false;
+  function toggle(i){
+   const affected=[i];
+   if(i%size>0)affected.push(i-1);
+   if(i%size<size-1)affected.push(i+1);
+   if(i>=size)affected.push(i-size);
+   if(i<lights.length-size)affected.push(i+size);
+   affected.forEach(j=>{lights[j]=!lights[j]});
+  }
+  function paint(){
+   hint.textContent='Погаси все огни · ходов осталось: '+moves;
+   cells.forEach((cell,i)=>{
+    cell.classList.toggle('lit',lights[i]);
+    cell.textContent=lights[i]?'✦':'·';
+    cell.setAttribute('aria-pressed',String(lights[i]));
+   });
+  }
+  function nextBoard(){
+   lights.fill(false);
+   const count=Math.min(9,3+cleared);
+   const remaining=cells.map((_,i)=>i);
+   for(let i=0;i<count;i++){
+    const [cell]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
+    toggle(cell);
+   }
+   if(!lights.some(Boolean))toggle(0);
+   moves=count+4;
+   paint();
+  }
+  cells.forEach((cell,i)=>cell.onclick=()=>{
+   if(ended)return;
+   toggle(i);
+   moves--;
+   hap('light');
+   if(!lights.some(Boolean)){
+    ctx.score(++cleared);
+    hap('ok');
+    nextBoard();
+   }else if(!moves){
+    ended=true;
+    paint();
+    ctx.finish(cleared,{title:'Ходы закончились',label:'полей погашено'});
+   }else paint();
+  });
+  nextBoard();
+ }}
 ];
 
 /* ================= progress: испытание дня, достижения, рейтинг ================= */
@@ -989,6 +1145,8 @@ const ACH=[
  A('nim5','🧮','Математик','5 побед подряд в Спички','nim',hi(5)),
  A('blocks2k','🧊','Мастер блоков','Набери 2000 очков в Блоках','blocks',hi(2000)),
  A('melon','🍉','Арбуз!','Вырасти арбуз в Огороде','veggie',ev=>ev.type==='ach'&&ev.key==='melon'),
+ A('pulse8','◆','Код взломан','Повтори 8 сигналов подряд','pulse',hi(8)),
+ A('circuit5','✦','Гаситель огней','Погаси 5 полей за одну партию','circuit',hi(5)),
  A('daily1','📅','Первое испытание','Выполни испытание дня',null,()=>PROG.daily.s>=1),
  A('streak7','🔥','Неделя огня','Испытание дня 7 дней подряд',null,()=>PROG.daily.s>=7),
  A('streak30','👑','Легенда','Испытание дня 30 дней подряд',null,()=>PROG.daily.s>=30),
@@ -1052,12 +1210,21 @@ document.addEventListener('click',e=>{
   const lg=e.target.closest('[data-lg]');if(lg){lbG=lg.dataset.lg;document.querySelectorAll('#lbG button').forEach(b=>b.classList.toggle('on',b===lg));hap('light');lbLoad();return}
   const lt=e.target.closest('[data-lt]');if(lt){lbT=lt.dataset.lt;document.querySelectorAll('#lbT button').forEach(b=>b.classList.toggle('on',b===lt));hap('light');lbLoad();return}
   if(e.target.closest('[data-invite]'))invite();
-  const q=e.target.closest('[data-open]');if(q){hap('light');q.dataset.open==='ach'?achSheet():lbSheet()}
+  const q=e.target.closest('[data-open]');if(q){
+   hap('light');
+   if(q.dataset.open==='passport')passportSheet();
+   else if(q.dataset.open==='ach')achSheet();
+   else lbSheet();
+  }
+  if(e.target.closest('[data-pass-close]')){closeSheet();$('[data-open=passport]').focus()}
+  if(e.target.closest('[data-pass-preview]'))passportPreview();
+  const stamp=e.target.closest('[data-pass-game]');
+  if(stamp){closeSheet();openGame(stamp.dataset.passGame)}
   if(e.target.closest('[data-lbcur]')&&cur)lbSheet(cur.id)});
 function invite(){
   const uid=inTG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id;
   if(!uid||!CFG.bot){toast('Приглашения работают внутри Telegram');return}
-  const link=`https://t.me/${CFG.bot}?start=f_${uid}`,text='Го соревноваться в Игротеке! 18 мини-игр прямо в Telegram — побьёшь мои рекорды? 🏆';
+  const link=`https://t.me/${CFG.bot}?start=f_${uid}`,text='Го соревноваться в Игротеке! 20 мини-игр прямо в Telegram — побьёшь мои рекорды? 🏆';
   try{TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text))}catch(e){toast('Не получилось открыть отправку')}}
 
 /* ---- Иконка на экран телефона ---- */
@@ -1111,13 +1278,108 @@ addEventListener('resize',garland);setTimeout(garland,0);if(window.ResizeObserve
         x.globalAlpha=p.a;x.fillStyle=dark?'#fff':'#b9cde8';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1}
     requestAnimationFrame(f)})(last)})();
 
+function passportEntries(){
+ return GAMES.map(game=>{
+  const best=Number.isFinite(BEST[game.id])?BEST[game.id]:null;
+  const goals=ACH.filter(a=>a.g===game.id);
+  const earned=goals.find(a=>PROG.ach[a.id])||goals.find(a=>best!==null&&
+   ['score','record','finish'].some(type=>a.f({type,val:best,win:game.lower,o:{}},PROG.stats)));
+  const tried=best!==null||PROG.stats.t.includes(game.id);
+  return {game,best,goal:earned||goals[0],state:earned?'gold':tried?'played':'new'};
+ });
+}
+function passportSheet(){
+ sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Паспорт игрока</h2><p class="lead" id="pass-count">Загружаю прогресс…</p></div>
+  <div class="pass-actions pass-share-top" hidden><button class="btn full" data-pass-preview>Поделиться паспортом</button></div>
+  <div id="pass-grid" class="pass-grid"></div>`);
+ const grid=$('#pass-grid');
+ Promise.all([passportReady,...GAMES.map(g=>BEST[g.id]===undefined?loadBest(g):null)]).then(()=>{
+  if(!grid.isConnected)return;
+  const entries=passportEntries();
+  const total=entries.filter(item=>item.state==='gold').length;
+  $('#pass-count').textContent=`Освоено ${total} из ${entries.length} игр`;
+  grid.innerHTML=entries.map(({game,best,goal,state},i)=>`<button class="pass-stamp ${state}" data-pass-game="${game.id}" style="--stamp:${game.c};--delay:${Math.min(i,8)*28}ms">
+   <small>${state==='gold'?'Освоено':state==='played'?'Попробовано':'Не сыграно'}</small><b>${game.name}</b>
+   <span>${best===null?'': 'Рекорд: '+fmtV(game,best)}</span><span>${goal?.d||''}</span>
+   </button>`).join('');
+  $('.pass-actions').hidden=false;
+ });
+}
+function passportPreview(){
+ const entries=passportEntries();
+ const gold=entries.filter(item=>item.state==='gold');
+ const name=inTG?(TG.initDataUnsafe?.user?.first_name||'Игрок'):'Игрок';
+ const canvas=document.createElement('canvas');
+ canvas.width=720;
+ canvas.height=960;
+ canvas.setAttribute('role','img');
+ canvas.setAttribute('aria-label',`Паспорт игрока. Освоено ${gold.length} из ${entries.length} игр`);
+ const x=canvas.getContext('2d');
+ const bg=x.createLinearGradient(0,0,720,960);
+ bg.addColorStop(0,'#26204b');
+ bg.addColorStop(1,'#11101d');
+ x.fillStyle=bg;
+ x.fillRect(0,0,720,960);
+ x.strokeStyle='#a78bfa';
+ x.lineWidth=2;
+ x.strokeRect(28,28,664,904);
+ function label(text,y,size,color,weight=700,at=62,width=596){
+  x.font=`${weight} ${size}px system-ui, sans-serif`;
+  x.fillStyle=color;
+  x.fillText(text,at,y,width);
+ }
+ label('ИГРОТЕКА',94,28,'#c4b5fd');
+ label('Паспорт игрока',162,55,'#fff');
+ label(name.slice(0,40),222,35,'#ede9fe');
+ label(`${gold.length} / ${entries.length}`,340,100,'#fcd34d');
+ label('игр освоено',384,29,'#ede9fe');
+ const featured=(gold.length?gold:entries.filter(item=>item.best!==null)).slice(0,3);
+ featured.forEach(({game,goal,best,state},i)=>{
+  const y=438+i*135;
+  x.fillStyle='#ffffff12';
+  x.fillRect(62,y,596,109);
+  x.fillStyle=game.c;
+  x.fillRect(62,y,7,109);
+  label(state==='gold'?goal.n:game.name,y+43,31,'#fff',700,88,540);
+  label(best===null?game.name:`${game.name} · ${fmtV(game,best)}`,y+80,24,'#ddd6fe',500,88,540);
+ });
+ if(!featured.length)label('Первые штампы ещё впереди',510,31,'#ddd6fe');
+ label('Мои игры и личные рекорды',884,24,'#c4b5fd',500);
+ sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Карточка для друзей</h2></div>
+  <div id="pass-picture"></div><div class="pass-actions pass-share"><button class="btn ghost" data-open="passport">К паспорту</button>
+  <button class="btn ghost" data-pass-save disabled>Сохранить PNG</button><button class="btn" data-pass-send hidden>Отправить</button>
+  ${inTG&&CFG.bot?'<button class="btn ghost" data-invite>Отправить приглашение</button>':''}</div>`);
+ $('#pass-picture').append(canvas);
+ const save=$('[data-pass-save]'),send=$('[data-pass-send]');
+ canvas.toBlob(blob=>{
+  if(!blob||!save.isConnected)return;
+  const file=new File([blob],'igroteka-passport.png',{type:'image/png'});
+  save.disabled=false;
+  save.onclick=()=>{
+   const url=URL.createObjectURL(file);
+   const link=document.createElement('a');
+   link.href=url;
+   link.download=file.name;
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
+  if(navigator.canShare?.({files:[file]})){
+   send.hidden=false;
+   send.onclick=async()=>{
+    try{await navigator.share({files:[file],title:'Мой паспорт в Игротеке'})}
+    catch(error){if(error.name!=='AbortError')toast('Можно сохранить PNG и отправить вручную')}
+   };
+  }
+ },'image/png');
+}
+
 /* ================= menu ================= */
 const LOCK='<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
-const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breakout','word','sudoku','memory','mines','battle','ttt','fifteen','reaction','clicker','nim'];GAMES.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breakout','word','sudoku','memory','mines','battle','ttt','fifteen','reaction','clicker','nim','pulse','circuit'];GAMES.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 $('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cab');if(c)openGame(c.dataset.g)});
 async function paintBest(){for(const g of GAMES){const v=BEST[g.id]!==undefined?BEST[g.id]:await loadBest(g);const e=$('#best_'+g.id);if(e)e.textContent=v==null?'Ещё не играл':(g.lower?'Лучшее: ':'Рекорд: ')+(g.fmt?g.fmt(v):v)}}
-paintBest();checkAccess().then(()=>{paintDaily();paintPodium(true)});progInit();
+paintBest();checkAccess().then(()=>{paintDaily();paintPodium(true)});const passportReady=progInit();
 }
 </script>
 </body>
