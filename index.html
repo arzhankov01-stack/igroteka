@@ -286,6 +286,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 .pass-legend{display:grid;gap:4px;padding:14px;margin:12px 0;border-radius:16px;border:1px solid #ba8f39;background:linear-gradient(115deg,#3b2819,#221d3a);color:#fff3cb}
 .pass-legend small{color:#f7d99a}
 @media(prefers-reduced-motion:reduce){.pod::before{animation:none}}
+.pod-telegram{display:block;width:max-content;max-width:100%;margin:8px auto;color:var(--ink);font-size:13px;font-weight:700}
 .podme{margin-top:10px;font-size:13px;font-weight:700;color:var(--mute)}
 
 /* ===== Новогодний стиль (включается сам с 1 декабря по 14 января) ===== */
@@ -1308,7 +1309,45 @@ const playerHandle=value=>String(value??'').trim().replace(/^@/,'').toLowerCase(
 const hasLegendPassport=()=>inTG&&playerHandle(TG.initDataUnsafe?.user?.username)===FEATURED_PLAYER;
 const podiumPoints=points=>`${points.toLocaleString('ru-RU')} ${plural(points,'очко','очка','очков')}`;
 
-let podT=0;
+const PODIUM_GAME_POINTS=[3,2,1];
+let podT=0,podiumRequest;
+function aggregatePodium(boards){
+ const players=new Map();
+ for(const board of boards){
+  const counted=new Set();
+  board.slice(0,PODIUM_GAME_POINTS.length).forEach((row,index)=>{
+   const name=String(row?.n||row?.username||'').trim();
+   if(!name||!Number.isFinite(row.s))return;
+   const username=row.username||(row.me?TG?.initDataUnsafe?.user?.username:null);
+   const id=row.id??row.user_id??(row.me?TG?.initDataUnsafe?.user?.id:null);
+   const key=id!=null?'id:'+id:'name:'+playerHandle(username||name);
+   if(counted.has(key))return;
+   counted.add(key);
+   const player=players.get(key)||{n:name,username,p:0,wins:0,me:false};
+   player.p+=PODIUM_GAME_POINTS[index];
+   player.wins+=Number(index===0);
+   player.me=player.me||!!row.me;
+   players.set(key,player);
+  });
+ }
+ const top=[...players.values()].sort((a,b)=>b.p-a.p||b.wins-a.wins||a.n.localeCompare(b.n,'ru'));
+ const myIndex=top.findIndex(player=>player.me);
+ return {top,me:myIndex<0?null:{rank:myIndex+1,p:top[myIndex].p},derived:true};
+}
+async function loadPodium(){
+ const games=LB_GAMES();
+ const boards=[];
+ let unavailable=0;
+ for(let i=0;i<games.length;i+=5){
+  const results=await Promise.allSettled(games.slice(i,i+5).map(id=>api('/api/top?g='+encodeURIComponent(id))));
+  for(const result of results){
+   if(result.status==='fulfilled'&&Array.isArray(result.value?.all)&&!result.value.disabled)boards.push(result.value.all);
+   else unavailable++;
+  }
+ }
+ if(!boards.length)throw Error('Рейтинги игр недоступны');
+ return {...aggregatePodium(boards),unavailable};
+}
 function renderPodium(data,message){
  const ranked=Array.isArray(data?.top)?data.top.filter(row=>row&&Number.isFinite(row.p)):[];
  const featured=ranked.find(row=>[row.username,row.n].some(name=>playerHandle(name)===FEATURED_PLAYER));
@@ -1324,7 +1363,8 @@ function renderPodium(data,message){
   ?`Твоё место по очкам: ${me.rank} · ${podiumPoints(me.p)}`
   :'Сыграй, чтобы попасть в рейтинг');
  $('#podium').innerHTML=`<button class="pod" data-open="top"><div class="podin">
-  <div class="podh"><b>Топ‑3 Игротеки</b><span>Почётное первое место · остальные места по общим очкам</span></div>
+  <div class="podh"><b>Топ‑3 Игротеки</b><span>Почётное первое место · остальные места по общим очкам</span>
+  ${data?.derived?'<span>3, 2 и 1 очко за призовые места в отдельных играх</span>':''}</div>
   <div class="pods">${rows.map(({slot,medal,player})=>{
    const name=String(player?.n||'');
    const points=Number.isFinite(player?.p)?podiumPoints(player.p):'';
@@ -1334,23 +1374,27 @@ function renderPodium(data,message){
     <b>${esc(name||'—')}</b><span>${player?.featured?'Почётное место':points||'Нет данных'}</span>
     ${player?.featured&&points?`<span>${points}</span>`:''}
     <div class="pst" aria-hidden="true">${medal}</div></div>`;
-  }).join('')}</div><div class="podme">${status}</div></div></button>`;
+  }).join('')}</div><div class="podme">${status}</div></div></button>
+ ${!inTG&&CFG.bot?'<a class="pod-telegram" href="https://t.me/'+encodeURIComponent(CFG.bot)+'?startapp">Полный топ в Telegram ↗</a>':''}`;
 }
 async function paintPodium(force){
  if(!inTG||!CFG.api){
   renderPodium(null,'Общие очки доступны в Telegram');
   return;
  }
- if(!force&&Date.now()-podT<60000)return;
+ if(podiumRequest||(!force&&Date.now()-podT<300000))return;
  if(!podT)renderPodium(null,'Загружаю общие очки…');
- try{
-  const data=await api('/api/top3');
+ podiumRequest=(async()=>{
+  let server;
+  try{server=await api('/api/top3')}catch{}
+  const data=Array.isArray(server?.top)&&!server.disabled?server:await loadPodium();
   podT=Date.now();
-  if(data?.disabled)renderPodium(null,'Общие очки пока недоступны');
-  else renderPodium(data);
- }catch(error){
-  if(!podT)renderPodium(null,'Не удалось загрузить общие очки');
- }
+  const status=data.unavailable?'Подсчёт по доступным рейтингам игр':!data.top.length?'В рейтингах пока нет результатов':'';
+  renderPodium(data,status);
+ })();
+ try{await podiumRequest}
+ catch{if(!podT)renderPodium(null,'Не удалось загрузить общие очки')}
+ finally{podiumRequest=null}
 }
 
 /* ---- гирлянда и снег ---- */
