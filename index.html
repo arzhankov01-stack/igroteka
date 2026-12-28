@@ -61,9 +61,9 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .sec h2{font-size:20px;font-weight:800}
 .sec span{color:var(--mute);font-size:13px;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cab{position:relative;border-radius:24px;background:var(--c);color:#fff;padding:12px;min-height:200px;display:flex;flex-direction:column;text-align:left;overflow:hidden;box-shadow:0 6px 0 var(--c2);transform:translateY(16px);opacity:0;animation:rise .55s cubic-bezier(.3,1.4,.5,1) forwards;transition:transform .15s,box-shadow .15s}
+.cab{position:relative;border-radius:24px;background:var(--c);color:#fff;padding:12px;min-height:200px;display:flex;flex-direction:column;text-align:left;overflow:hidden;box-shadow:0 6px 0 var(--c2);animation:rise .55s cubic-bezier(.3,1.4,.5,1) backwards;transition:transform .15s,box-shadow .15s}
 .cab:active{transform:translateY(5px);box-shadow:0 1px 0 var(--c2)}
-@keyframes rise{to{transform:none;opacity:1}}
+@keyframes rise{from{translate:0 16px;opacity:0}}
 .cab .scr{height:108px;border-radius:16px;background:rgba(0,0,0,.18);position:relative;overflow:hidden}
 .cab .scr svg{position:absolute;inset:0;width:100%;height:100%}
 .cab h3{font-size:18px;font-weight:800;margin-top:10px}
@@ -354,7 +354,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 .pulse-art i:nth-child(2){background:#f5d0fe;box-shadow:0 0 15px #f0abfc}
 .circuit-art{grid-template-columns:repeat(3,23px)}
 .circuit-art i:nth-child(2n){background:#99f6e4;box-shadow:0 0 10px #5eead4}
-@keyframes passport-stamp{from{transform:rotate(-5deg) scale(1.09);opacity:0}to{transform:none;opacity:1}}
+@keyframes passport-stamp{from{rotate:-5deg;scale:1.09;opacity:0}}
 @keyframes passport-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.pass-stamp.gold,.pass-stamp.gold::after{animation:none}.pass-stamp.gold::after{display:none}.code-pad,.circuit-cell{transition:none}}
 .app{max-width:760px}
@@ -430,7 +430,12 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
  .quick .pass-entry{position:relative;isolation:isolate;overflow:hidden}
  .foil-surface::after,.pass-entry[data-foil]::after,.cab .scr::after,.pass-stamp[data-foil]::before{
   content:"";position:absolute;z-index:2;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(ellipse at var(--foil-x,50%) var(--foil-y,50%),#fff6 0%,rgb(var(--foil,174 139 255)/.31) 28%,transparent 66%);
+  background-image:
+   radial-gradient(ellipse at var(--foil-x,50%) var(--foil-y,50%),#fff8 0%,rgb(var(--foil,174 139 255)/.34) 22%,transparent 62%),
+   linear-gradient(122deg,transparent 36%,#68d3ff21 44%,#fff5 50%,#eac0ff2e 54%,transparent 64%);
+  background-size:100% 100%,225% 190%;
+  background-position:center,var(--foil-x,50%) var(--foil-y,50%);
+  background-repeat:no-repeat;
   opacity:0;transition:opacity .28s ease
  }
  .foil-active>.foil-surface::after,.foil-active.pass-entry::after,.foil-active .scr::after,.foil-active.pass-stamp::before,
@@ -1788,8 +1793,8 @@ function applyPhoneTilt(beta,gamma){
   tiltRoot.style.setProperty('--tilt-y',(50+y*47).toFixed(1)+'%');
   tiltRoot.style.setProperty('--tilt-rx',(-y*10).toFixed(2)+'deg');
   tiltRoot.style.setProperty('--tilt-ry',(x*10).toFixed(2)+'deg');
-  tiltRoot.style.setProperty('--tilt-card-rx',(-y*6).toFixed(2)+'deg');
-  tiltRoot.style.setProperty('--tilt-card-ry',(x*6).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-card-rx',(-y*9).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-card-ry',(x*9).toFixed(2)+'deg');
   tiltRoot.style.setProperty('--tilt-med-x',(x*9).toFixed(1)+'px');
   tiltRoot.style.setProperty('--tilt-med-y',(y*9).toFixed(1)+'px');
   tiltRoot.classList.add('foil-tilt-on');
