@@ -440,6 +440,26 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
  .foil-sweep{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(112deg,transparent 36%,#b5a3ff17 45%,#fff5 50%,rgb(var(--foil)/.24) 55%,transparent 64%);animation:cover-sweep 1.15s .16s both}
  @keyframes cover-sweep{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
 }
+@media(prefers-reduced-motion:no-preference){
+ .foil-tilt-on :is(.foil-visible,[data-foil]):not(.foil-active){
+  --foil-x:var(--tilt-x);--foil-y:var(--tilt-y);
+  --foil-med-x:var(--tilt-med-x);--foil-med-y:var(--tilt-med-y)
+ }
+ .foil-tilt-on .foil-frame:not(.foil-active)>.foil-surface{
+  transform:perspective(840px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transition:transform .12s ease-out
+ }
+ .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):is(.cab,.pass-entry,.pass-stamp):not(.foil-active,:active){
+  transform:perspective(840px) rotateX(var(--tilt-card-rx)) rotateY(var(--tilt-card-ry));
+  transition:transform .12s ease-out
+ }
+ .foil-tilt-on .foil-frame:not(.foil-active)>.foil-surface::after,
+ .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):not(.foil-active):is(.pass-entry)::after,
+ .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]).cab:not(.foil-active) .scr::after,
+ .foil-tilt-on :is(.foil-visible,.foil-all [data-foil]):not(.foil-active).pass-stamp::before{opacity:1}
+ .foil-tilt-on .foil-frame:not(.foil-active) .cover-medallion{transform:translate(var(--foil-med-x),var(--foil-med-y))}
+}
+#menu>.pass-tilt{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -465,6 +485,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   <div id="daily-rivals"></div>
   <div id="weekly"></div>
   <div class="quick"><button class="pass-entry" data-foil data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
+  <button type="button" class="pass-tilt" data-pass-tilt aria-pressed="false" hidden>Включить наклон телефона</button>
   <div id="home"></div>
   <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
   <div class="grid" id="grid"></div>
@@ -527,8 +548,14 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pay]'))pay();if
 
 /* ================= paywall ================= */
 const STAR='<svg class="bigstar" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff9f00"/></linearGradient></defs><path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.2 29.4L50 71.3 23.6 86.3l6.2-29.4L7.5 36.7l29.9-3.3z" fill="url(#sg)" stroke="#c97800" stroke-width="3" stroke-linejoin="round"/><path d="M38 40l4 4M58 40l-4 4" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/><path d="M40 56q10 8 20 0" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/></svg>';
-function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');stopPassportTilt();releasePointerFoil()}
+function sheet(html){
+ const body=$('#sheetBody');
+ body.querySelectorAll('[data-foil]').forEach(foil=>observedFoils?.unobserve(foil));
+ body.innerHTML=html;
+ $('#sheet').classList.add('on');$('#shade').classList.add('on');
+ observeFoils(body);
+}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');releasePointerFoil()}
 $('#shade').addEventListener('click',closeSheet);
 function paywall(){
   if(ACC.state==='outside')return sheet(`<h2>Откройте в Telegram</h2><p class="lead">Игры и подписка работают внутри Telegram.</p>${CFG.bot?`<a class="btn full" href="https://t.me/${CFG.bot}">Открыть @${CFG.bot}</a>`:''}`);
@@ -1673,7 +1700,6 @@ function passportEntries(){
 /* Cosmetic motion stays separate from clicks, scrolling and game controls. */
 const foilPreference=matchMedia('(prefers-reduced-motion: reduce)');
 let pointerFoil=null,foilFrameId=0,pointerPosition=null;
-let tiltEnabled=false,tiltOrigin=null,tiltFrameId=0,tiltPosition=null,tiltedFoil=null;
 
 function setFoil(element,x,y){
  const limit=value=>Math.max(0,Math.min(1,value));
@@ -1691,7 +1717,10 @@ function setFoil(element,x,y){
 function releasePointerFoil(){
  cancelAnimationFrame(foilFrameId);
  foilFrameId=0;
- pointerFoil?.classList.remove('foil-active');
+ if(pointerFoil){
+  pointerFoil.classList.remove('foil-active');
+  for(const name of ['x','y','rx','ry','med-x','med-y'])pointerFoil.style.removeProperty('--foil-'+name);
+ }
  pointerFoil=null;
 }
 function movePointerFoil(event){
@@ -1712,69 +1741,157 @@ function movePointerFoil(event){
 document.addEventListener('pointermove',movePointerFoil,{passive:true});
 document.addEventListener('pointerdown',movePointerFoil,{passive:true});
 document.addEventListener('pointerout',event=>{
- if(pointerFoil&&(!event.relatedTarget||!pointerFoil.contains(event.relatedTarget)))releasePointerFoil();
+ if(pointerFoil&&(!(event.relatedTarget instanceof Node)||!pointerFoil.contains(event.relatedTarget)))releasePointerFoil();
 });
 for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
  if(e.pointerType!=='mouse')releasePointerFoil();
 },{passive:true});
-function onPassportTilt(event){
- if(foilPreference.matches||document.hidden||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
- const target=$('#sheet.on .foil-frame');
- if(!target||target===pointerFoil)return;
- const quarter=(screen.orientation?.angle||window.orientation||0)*Math.PI/180;
- const horizontal=event.gamma*Math.cos(quarter)+event.beta*Math.sin(quarter);
- const vertical=event.beta*Math.cos(quarter)-event.gamma*Math.sin(quarter);
- if(!tiltOrigin||tiltOrigin.target!==target)tiltOrigin={target,horizontal,vertical};
- tiltPosition={target,x:.5+(horizontal-tiltOrigin.horizontal)/40,y:.5+(vertical-tiltOrigin.vertical)/40};
- if(tiltFrameId)return;
- tiltFrameId=requestAnimationFrame(()=>{
-  tiltFrameId=0;
-  const {target,x,y}=tiltPosition;
-  if(!target.closest('#sheet.on')||pointerFoil===target)return;
-  if(tiltedFoil!==target)tiltedFoil?.classList.remove('foil-active');
-  tiltedFoil=target;
-  setFoil(target,x,y);
- });
+const coarseFoilPointer=matchMedia('(pointer:coarse)');
+const tiltRoot=document.documentElement;
+const nativeOrientation=window.DeviceOrientationEvent;
+const telegramOrientation=inTG&&TG.DeviceOrientation;
+let tiltMode='',tiltPending=false,telegramTiltUnavailable=false;
+let tiltOrigin=null,tiltPosition=null,tiltFrameId=0;
+let tiltOptOut=lsGet('foilTilt')==='off';
+let observedFoils;
+
+function observeFoils(root){
+ if(!observedFoils)return;
+ root.querySelectorAll('[data-foil]').forEach(foil=>observedFoils.observe(foil));
 }
-function stopPassportTilt(){
- tiltEnabled=false;
- removeEventListener('deviceorientation',onPassportTilt);
+function resetFoilTilt(){
  cancelAnimationFrame(tiltFrameId);
  tiltFrameId=0;
  tiltOrigin=null;
- tiltedFoil?.classList.remove('foil-active');
- tiltedFoil=null;
+ tiltPosition=null;
+ tiltRoot.classList.remove('foil-tilt-on');
 }
-function paintTiltButton(){
- const button=$('[data-pass-tilt]');
- if(!button)return;
- button.hidden=foilPreference.matches||!matchMedia('(pointer:coarse)').matches||!('DeviceOrientationEvent' in window);
- button.textContent=tiltEnabled?'Выключить наклон телефона':'Включить наклон телефона';
- button.setAttribute('aria-pressed',String(tiltEnabled));
+function applyPhoneTilt(beta,gamma){
+ if(foilPreference.matches||document.hidden||$('#stage').classList.contains('on'))return;
+ if(!Number.isFinite(beta)||!Number.isFinite(gamma))return;
+ const angle=screen.orientation?.angle||window.orientation||0;
+ if(!tiltOrigin||tiltOrigin.angle!==angle)tiltOrigin={beta,gamma,angle};
+ const radians=angle*Math.PI/180;
+ const horizontal=gamma-tiltOrigin.gamma;
+ const vertical=((beta-tiltOrigin.beta+540)%360)-180;
+ const bound=value=>Math.max(-1,Math.min(1,value));
+ tiltPosition={
+  x:bound((horizontal*Math.cos(radians)+vertical*Math.sin(radians))/18),
+  y:bound((vertical*Math.cos(radians)-horizontal*Math.sin(radians))/18)
+ };
+ if(tiltFrameId)return;
+ tiltFrameId=requestAnimationFrame(()=>{
+  tiltFrameId=0;
+  if(!tiltPosition)return;
+  const {x,y}=tiltPosition;
+  tiltRoot.style.setProperty('--tilt-x',(50+x*47).toFixed(1)+'%');
+  tiltRoot.style.setProperty('--tilt-y',(50+y*47).toFixed(1)+'%');
+  tiltRoot.style.setProperty('--tilt-rx',(-y*10).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-ry',(x*10).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-card-rx',(-y*6).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-card-ry',(x*6).toFixed(2)+'deg');
+  tiltRoot.style.setProperty('--tilt-med-x',(x*9).toFixed(1)+'px');
+  tiltRoot.style.setProperty('--tilt-med-y',(y*9).toFixed(1)+'px');
+  tiltRoot.classList.add('foil-tilt-on');
+ });
 }
-async function togglePassportTilt(button){
- if(tiltEnabled){stopPassportTilt();paintTiltButton();return}
+function onBrowserTilt(event){
+ applyPhoneTilt(event.beta,event.gamma);
+}
+function onTelegramTilt(){
+ applyPhoneTilt(telegramOrientation.beta*180/Math.PI,telegramOrientation.gamma*180/Math.PI);
+}
+function saveTiltPreference(value){
+ try{localStorage.setItem('foilTilt',value)}catch{}
+}
+function stopFoilTilt(){
+ if(tiltMode==='telegram'){
+  TG.offEvent('deviceOrientationChanged',onTelegramTilt);
+  telegramOrientation.stop();
+ }
+ removeEventListener('deviceorientation',onBrowserTilt);
+ tiltMode='';
+ resetFoilTilt();
+}
+function paintTiltButtons(){
+ const supported=coarseFoilPointer.matches&&(telegramOrientation||nativeOrientation);
+ document.querySelectorAll('[data-pass-tilt]').forEach(button=>{
+  button.hidden=foilPreference.matches||!supported;
+  button.disabled=tiltPending;
+  button.textContent=tiltMode?'Выключить наклон телефона':'Включить наклон телефона';
+  button.setAttribute('aria-pressed',String(!!tiltMode));
+ });
+}
+async function startFoilTilt(interactive){
+ if(tiltMode||tiltPending||foilPreference.matches||!coarseFoilPointer.matches)return;
+ tiltPending=true;
+ paintTiltButtons();
  try{
-  const permission=window.DeviceOrientationEvent?.requestPermission;
-  if(typeof permission==='function'&&await permission.call(window.DeviceOrientationEvent)!=='granted'){
-   toast('Можно наклонять карточку пальцем');
-   return;
+  if(telegramOrientation?.start&&TG.onEvent&&TG.offEvent&&!telegramTiltUnavailable){
+   let started=false;
+   try{
+    started=await new Promise(resolve=>{
+     telegramOrientation.start({refresh_rate:33,need_absolute:false},resolve);
+     setTimeout(()=>resolve(telegramOrientation.isStarted===true),1500);
+    });
+   }catch{}
+   if(started){
+    if(foilPreference.matches){telegramOrientation.stop();return}
+    tiltMode='telegram';
+    TG.onEvent('deviceOrientationChanged',onTelegramTilt);
+    return;
+   }
+   telegramTiltUnavailable=true;
   }
-  if(!button.closest('#sheet.on')||foilPreference.matches)return;
-  tiltEnabled=true;
-  tiltOrigin=null;
-  addEventListener('deviceorientation',onPassportTilt,{passive:true});
-  paintTiltButton();
- }catch(error){toast('Наклон телефоном недоступен. Попробуй провести пальцем.')}
+  if(!nativeOrientation)return;
+  const permission=nativeOrientation.requestPermission;
+  if(typeof permission==='function'){
+   if(!interactive)return;
+   if(await permission.call(nativeOrientation)!=='granted'){
+    toast('Доступ к датчику не разрешён. Можно провести по карточке пальцем.');
+    return;
+   }
+  }
+  if(foilPreference.matches)return;
+  tiltMode='browser';
+  addEventListener('deviceorientation',onBrowserTilt,{passive:true});
+ }catch{
+  if(interactive)toast('Датчик недоступен. Можно провести по карточке пальцем.');
+ }finally{
+  tiltPending=false;
+  paintTiltButtons();
+ }
 }
 document.addEventListener('click',event=>{
- const button=event.target.closest('[data-pass-tilt]');
- if(button)togglePassportTilt(button);
+ if(!event.target.closest('[data-pass-tilt]'))return;
+ if(tiltMode){
+  tiltOptOut=true;
+  saveTiltPreference('off');
+  stopFoilTilt();
+  paintTiltButtons();
+ }else{
+  tiltOptOut=false;
+  saveTiltPreference('on');
+  startFoilTilt(true);
+ }
 });
 foilPreference.addEventListener('change',()=>{
- if(foilPreference.matches){releasePointerFoil();stopPassportTilt()}
- paintTiltButton();
+ if(foilPreference.matches){releasePointerFoil();stopFoilTilt()}
+ else if(!tiltOptOut)startFoilTilt(false);
+ paintTiltButtons();
 });
+document.addEventListener('visibilitychange',resetFoilTilt);
+function initFoilTilt(){
+ if('IntersectionObserver' in window){
+  observedFoils=new IntersectionObserver(entries=>{
+   for(const entry of entries)entry.target.classList.toggle('foil-visible',entry.isIntersecting);
+  });
+  observeFoils($('#menu'));
+ }else tiltRoot.classList.add('foil-all');
+ new MutationObserver(resetFoilTilt).observe($('#stage'),{attributes:true,attributeFilter:['class']});
+ if(!tiltOptOut)startFoilTilt(false);
+ paintTiltButtons();
+}
 
 function passportSheet(){
  const legend=hasLegendPassport();
@@ -1791,7 +1908,7 @@ function passportSheet(){
   ${PROG.week.seal?'<p class="week-seal">❄ Зимняя печать · маршрут недели пройден</p>':''}
   <div class="pass-actions pass-share-top" hidden><button class="btn full" data-pass-preview>Поделиться паспортом</button></div>
   <div id="pass-grid" class="pass-grid"></div>`);
- paintTiltButton();
+ paintTiltButtons();
  const grid=$('#pass-grid');
  Promise.all([passportReady,...GAMES.map(g=>BEST[g.id]===undefined?loadBest(g):null)]).then(()=>{
   if(!grid.isConnected)return;
@@ -1802,6 +1919,7 @@ function passportSheet(){
    <small>${state==='gold'?'Освоено':state==='played'?'Попробовано':'Не сыграно'}</small><b>${game.name}</b>
    <span>${best===null?'': 'Рекорд: '+fmtV(game,best)}</span><span>${goal?.d||''}</span>
    </button>`).join('');
+  observeFoils(grid);
   $('.pass-actions').hidden=false;
  });
 }
@@ -1853,7 +1971,7 @@ function passportPreview(){
   <button class="btn ghost" data-pass-save disabled>Сохранить PNG</button><button class="btn" data-pass-send hidden>Отправить</button>
   ${inTG&&CFG.bot?'<button class="btn ghost" data-invite>Отправить приглашение</button>':''}</div>`);
  $('#pass-picture').append(canvas);
- paintTiltButton();
+ paintTiltButtons();
  const save=$('[data-pass-save]'),send=$('[data-pass-send]');
  canvas.toBlob(blob=>{
   if(!blob||!save.isConnected)return;
@@ -1883,7 +2001,7 @@ const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breako
 $('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-foil data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cab');if(c)openGame(c.dataset.g)});
 async function paintBest(){for(const g of GAMES){const v=BEST[g.id]!==undefined?BEST[g.id]:await loadBest(g);const e=$('#best_'+g.id);if(e)e.textContent=v==null?'Ещё не играл':(g.lower?'Лучшее: ':'Рекорд: ')+(g.fmt?g.fmt(v):v)}}
-paintBest();paintPodium(true);checkAccess().then(paintDaily);const passportReady=progInit();
+initFoilTilt();paintBest();paintPodium(true);checkAccess().then(paintDaily);const passportReady=progInit();
 }
 </script>
 </body>
