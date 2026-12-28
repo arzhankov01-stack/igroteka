@@ -353,6 +353,39 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 @keyframes passport-stamp{from{transform:rotate(-5deg) scale(1.09);opacity:0}to{transform:none;opacity:1}}
 @keyframes passport-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.pass-stamp.gold,.pass-stamp.gold::after{animation:none}.pass-stamp.gold::after{display:none}.code-pad,.circuit-cell{transition:none}}
+.app{max-width:760px}
+#continue,#weekly,#duel{margin-top:12px}
+#duel:empty{display:none}
+.continue-game,.quest-panel,.daily-friends{width:100%;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
+.continue-game{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:14px 16px;background:linear-gradient(112deg,color-mix(in srgb,var(--accent) 18%,var(--card)),var(--card) 80%)}
+.continue-game span{display:grid;gap:3px}
+.continue-game b{font-size:20px}
+.continue-game small,.continue-game span span{font-size:12px;color:var(--mute)}
+.continue-game i{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:22px;font-style:normal}
+.quest-panel{padding:14px 16px}
+.quest-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quest-heading h2{font-size:18px}
+.quest-heading strong{border-radius:12px;padding:5px 9px;background:color-mix(in srgb,#8b5cf6 19%,var(--card));font-size:14px}
+.quest-panel p{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.incoming-duel .btn{margin-top:10px;text-decoration:none}
+.quest-meter{height:5px;margin:12px 0 5px;background:var(--bg);border-radius:12px;overflow:hidden}
+.quest-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c3aed,#35b9bb);transition:width .35s ease}
+.quest-step{width:100%;display:grid;min-height:44px;grid-template-columns:24px minmax(0,1fr);align-content:center;column-gap:8px;color:var(--ink);text-align:left;background:transparent;border-bottom:1px solid var(--line);padding:5px 0}
+.quest-step>span{display:grid;place-items:center;grid-row:span 2;color:var(--ink);background:color-mix(in srgb,var(--accent) 25%,var(--card));border-radius:7px}
+.quest-step small{color:var(--mute)}
+.daily-play{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.daily-friends{margin-top:8px;padding:12px 16px;font-size:13px}
+.daily-friends ul{padding:0;margin:6px 0 0;list-style:none}
+.daily-friends li{display:flex;justify-content:space-between;gap:10px;padding-block:4px;overflow-wrap:anywhere}
+.duel-result,.week-seal{color:var(--ink);background:color-mix(in srgb,#6d6fed 16%,var(--card));border-radius:14px;padding:10px;margin-block:8px;font-weight:700}
+.duel-link{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.ny .hero{isolation:isolate;border:1px solid #7789cb;background:radial-gradient(ellipse at 75% 4%,#354e86 0%,#1d2b58 45%,#111938 86%);box-shadow:0 12px 28px #151b4729}
+.ny .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,#a5c9ff1a,transparent 45%,#a78bfa22);z-index:-1}
+.ny .hero h1{max-width:74%;text-wrap:balance}
+.ny .hero p{opacity:.9}
+.ny .drift{opacity:.85}
+@media (hover:hover){.continue-game:hover,.quest-step:hover{border-color:var(--accent)}}
+@media(prefers-reduced-motion:reduce){.quest-meter i{transition:none}}
 </style>
 </head>
 <body>
@@ -371,15 +404,19 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
     <svg class="fl trk" viewBox="0 0 40 60"><path d="M20 2c10 8 14 20 12 36H8C6 22 10 10 20 2z" fill="#fff"/><circle cx="20" cy="22" r="5" fill="#3a86ff"/><path d="M8 34l-7 12 9-3zM32 34l7 12-9-3z" fill="#ff4f3a"/><path d="M14 40h12l-6 16z" fill="#ffb300"/></svg>
   </div>
   <div id="notice"></div>
-  <div id="podium"></div>
+  <div id="duel"></div>
+  <div id="continue"></div>
   <div id="daily"></div>
+  <div id="daily-rivals"></div>
+  <div id="weekly"></div>
   <div class="quick"><button class="pass-entry" data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
+  <div id="podium"></div>
   <div id="home"></div>
   <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
   <div class="grid" id="grid"></div>
 </div>
 
-<canvas id="snow"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
 <section class="stage" id="stage" aria-hidden="true">
   <div class="bar"><button class="back" id="back" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gTitle"></h2><div class="sc"><div><small>Счёт</small><b id="gScore">0</b></div><div><small id="gBestL">Рекорд</small><b id="gBest">0</b></div></div></div>
   <div class="play" id="play"></div>
@@ -467,10 +504,23 @@ async function loadBest(g){const v=await store.get('best_'+g.id);BEST[g.id]=v==n
 function showBest(g){const b=BEST[g.id];bestEl.textContent=b==null?'—':g.fmt?g.fmt(b):b}
 function better(g,v){const b=BEST[g.id];return b==null||(g.lower?v<b:v>b)}
 function finish(g,val,o={}){const {title='Игра окончена',label,win}=o;
+  const again=Number.isFinite(activeDuel?.score)?'Реванш':'Ещё раз';
   let rec=false;if(val!=null&&(g.lower?win:true)&&better(g,val)&&(g.lower||val>0)){BEST[g.id]=val;store.set('best_'+g.id,val);rec=true;showBest(g);paintBest()}
   hap(rec||win?'ok':'err');
-  $('#overBox').innerHTML=`${rec?'<div class="newrec">Новый рекорд!</div>':''}<h3>${title}</h3><div class="big">${val==null?'—':g.fmt?g.fmt(val):val}</div><div class="rec">${label||'очков'} · рекорд ${BEST[g.id]==null?'—':g.fmt?g.fmt(BEST[g.id]):BEST[g.id]}</div><div class="row"><button class="btn ghost" data-menu>Меню</button><button class="btn" data-again>Ещё раз</button></div><button class="lbb" data-lbcur>🏆 Рейтинг и друзья</button>`;
+  $('#overBox').innerHTML=`${rec?'<div class="newrec">Новый рекорд!</div>':''}<h3>${title}</h3><div class="big">${val==null?'—':g.fmt?g.fmt(val):val}</div><div class="rec">${label||'очков'} · рекорд ${BEST[g.id]==null?'—':g.fmt?g.fmt(BEST[g.id]):BEST[g.id]}</div><div class="row"><button class="btn ghost" data-menu>Меню</button><button class="btn" data-again>${again}</button></div><button class="lbb" data-lbcur>🏆 Рейтинг и друзья</button>`;
   $('#over').classList.add('on');if(rec&&!RM)confetti();onFinish(g,val,o);
+  if(activeDuel&&Number.isInteger(val)&&val>=0&&val<=1000000){
+   const duel={...activeDuel,score:val};
+   if(Number.isFinite(activeDuel.score)){
+    const result=el('p','duel-result');
+    result.textContent=duelSummary({score:val,target:activeDuel.score})+' · ты '+val+' / друг '+activeDuel.score;
+    $('#overBox .rec').after(result);
+   }
+   const share=el('button','lbb',Number.isFinite(activeDuel.score)?'Отправить результат другу':'Бросить вызов другу');
+   share.onclick=()=>shareDuel(duel);
+   $('#overBox').append(share);
+  }
+  paintContinue();
   const stamp=passportEntries().find(item=>item.game===g);
   if(stamp?.goal){
    const next=el('p','lead');
@@ -479,15 +529,16 @@ function finish(g,val,o={}){const {title='Игра окончена',label,win}=
   }
 }
 $('#over').addEventListener('click',e=>{if(e.target.closest('[data-again]')){$('#over').classList.remove('on');restart()}if(e.target.closest('[data-menu]'))closeGame()});
-function restart(){if(cleanup)cleanup();const play=$('#play');play.innerHTML='';setScore(0);let recT;const g=cur;cleanup=g.start(play,{ach:k=>{if(cur===g)achCheck({type:'ach',g,key:k})},record:v=>{if(cur===g&&better(g,v)){BEST[g.id]=v;showBest(g);clearTimeout(recT);recT=setTimeout(()=>store.set('best_'+g.id,v),2000);achCheck({type:'record',g,val:v})}},score:v=>{if(cur===g){setScore(v);onScore(g,v)}},finish:(v,o)=>{if(cur===g&&!$('#over').classList.contains('on'))finish(g,v,o)}})||null}
-async function openGame(id){
+function restart(){if(cleanup)cleanup();const play=$('#play');play.innerHTML='';setScore(0);let recT;const g=cur;cleanup=g.start(play,{random:activeDuel?duelRandom(activeDuel.seed):Math.random,ach:k=>{if(cur===g)achCheck({type:'ach',g,key:k})},record:v=>{if(cur===g&&better(g,v)){BEST[g.id]=v;showBest(g);clearTimeout(recT);recT=setTimeout(()=>store.set('best_'+g.id,v),2000);achCheck({type:'record',g,val:v})}},score:v=>{if(cur===g){setScore(v);onScore(g,v)}},finish:(v,o)=>{if(cur===g&&!$('#over').classList.contains('on'))finish(g,v,o)}})||null}
+async function openGame(id,duel=null){
   const g=GAMES.find(x=>x.id===id);if(!g)return;
   if(!PLAYABLE(ACC.state)){if(ACC.state==='loading'){toast('Секунду, проверяю доступ…');return}hap('err');paywall();return}
+  activeDuel=DUEL_IDS.includes(id)?(duel||{id,seed:crypto.getRandomValues(new Uint32Array(1))[0]}):null;
   cur=g;hap('medium');$('#gTitle').textContent=g.name;$('#gBestL').textContent=g.lower?'Лучшее':'Рекорд';await loadBest(g);showBest(g);
   $('#stage').classList.add('on');$('#stage').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   try{TG&&TG.BackButton&&TG.BackButton.show()}catch(e){}
   restart();onOpen(g)}
-function closeGame(){setTimeout(()=>paintPodium(),1500);const g0=cur;if(cleanup)cleanup();cleanup=null;cur=null;if(g0&&g0.id==='clicker'&&BEST.clicker!=null)syncScore(g0,BEST.clicker,{});$('#over').classList.remove('on');$('#stage').classList.remove('on');$('#stage').setAttribute('aria-hidden','true');document.body.style.overflow='';try{TG&&TG.BackButton&&TG.BackButton.hide()}catch(e){};setTimeout(()=>{if(!cur)$('#play').innerHTML=''},450)}
+function closeGame(){setTimeout(()=>paintPodium(),1500);const g0=cur;if(cleanup)cleanup();cleanup=null;cur=null;activeDuel=null;if(g0&&g0.id==='clicker'&&BEST.clicker!=null)syncScore(g0,BEST.clicker,{});$('#over').classList.remove('on');$('#stage').classList.remove('on');$('#stage').setAttribute('aria-hidden','true');document.body.style.overflow='';try{TG&&TG.BackButton&&TG.BackButton.hide()}catch(e){};setTimeout(()=>{if(!cur)$('#play').innerHTML=''},450)}
 $('#back').addEventListener('click',closeGame);
 try{TG&&TG.BackButton&&TG.BackButton.onClick(()=>{if($('#sheet').classList.contains('on'))closeSheet();else closeGame()})}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();if(cur)closeGame()}});
@@ -972,7 +1023,7 @@ const GAMES=[
   let round=0,index=0,timer,accepting=false;
   function showNext(){
    accepting=false;
-   pattern.push(Math.floor(Math.random()*4));
+   pattern.push(Math.floor(ctx.random()*4));
    hint.textContent='Запоминай · '+pattern.length+' сигналов';
    let step=0;
    function flash(){
@@ -1043,7 +1094,7 @@ const GAMES=[
    const count=Math.min(9,3+cleared);
    const remaining=cells.map((_,i)=>i);
    for(let i=0;i<count;i++){
-    const [cell]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
+    const [cell]=remaining.splice(Math.floor(ctx.random()*remaining.length),1);
     toggle(cell);
    }
    if(!lights.some(Boolean))toggle(0);
@@ -1071,7 +1122,7 @@ const GAMES=[
 
 /* ================= progress: испытание дня, достижения, рейтинг ================= */
 const G=id=>GAMES.find(x=>x.id===id);
-const PROG={stats:{p:0,t:[]},ach:{},daily:{d:-1,s:0,b:0},sub:{}};
+const PROG={week:{id:null,done:[],seal:false},stats:{p:0,t:[]},ach:{},daily:{d:-1,s:0,b:0},sub:{}};
 const jget=async(k,def)=>{try{const v=await store.get(k);return v?Object.assign(def,JSON.parse(v)):def}catch(e){return def}};
 const jset=(k,v)=>store.set(k,JSON.stringify(v));
 const dayNow=()=>Math.floor((nowSrv()+3*3600)/86400); // день по Москве
@@ -1102,10 +1153,11 @@ const streakNow=()=>{const D=PROG.daily,t=dayNow();return D.d===t||D.d===t-1?D.s
 const dailyDone=()=>PROG.daily.d===dayNow();
 function paintDaily(){
   const box=$('#daily');if(!box)return;const c=todayCh(),g=G(c.g);if(!g){box.innerHTML='';return}
+  paintDailyFriends(g.id);
   const done=dailyDone(),s=streakNow();const secLeft=86400-((nowSrv()+3*3600)%86400);
   box.innerHTML=`<button class="daily ${done?'done':''}" data-daily style="--c:${g.c};--c2:${g.c2}">
    <div class="dart">${g.art}</div>
-   <div class="dtx"><small>Испытание дня · ${g.name}</small><b>${done?'✓ ':''}${c.t}</b><span>${done?'Выполнено! Новое через '+left(secLeft):(s?'Не потеряй серию · ':'')+'ещё '+left(secLeft)}</span></div>
+   <div class="dtx"><small>Испытание дня · ${g.name}</small><b>${done?'✓ ':''}${c.t}</b><span>${done?'Выполнено! Новое через '+left(secLeft):(s?'Не потеряй серию · ':'')+'ещё '+left(secLeft)}</span>${done?'':'<span class="daily-play">Играть сейчас →</span>'}</div>
    <div class="fire ${s?'':'off'}"><i>🔥</i><b>${s}</b><small>${plural(s,'день','дня','дней')}</small></div></button>`}
 function dailyHit(g,val,win,final){
   if(dailyDone())return;const c=todayCh();if(g.id!==c.g||val==null||typeof val!=='number')return;
@@ -1114,7 +1166,7 @@ function dailyHit(g,val,win,final){
   hap('ok');notify(`🔥 Испытание дня выполнено! Серия: ${D.s} ${plural(D.s,'день','дня','дней')}`);if(!RM)confetti();
   paintDaily();achCheck({type:'daily'})}
 $('#daily').addEventListener('click',e=>{if(!e.target.closest('[data-daily]'))return;if(dailyDone()){toast('Сегодня уже выполнено — приходи завтра 🔥');return}openGame(todayCh().g)});
-setInterval(paintDaily,60000);
+setInterval(()=>{paintDaily();paintWeek()},60000);
 
 /* ---- Достижения ---- */
 const A=(id,e,n,d,g,f)=>({id,e,n,d,g,f});
@@ -1161,9 +1213,10 @@ function achSheet(){
   sheet(`<h2>🏅 Достижения</h2><p class="lead">Открыто ${n} из ${ACH.length}</p><div class="achs">${ACH.map(a=>{const on=!!PROG.ach[a.id];return`<div class="ach ${on?'on':''}"><i>${on?a.e:'🔒'}</i><b>${a.n}</b><span>${a.d}</span></div>`}).join('')}</div>`)}
 
 /* ---- события из игр ---- */
-function onScore(g,v){if(typeof v!=='number')return;dailyHit(g,v,false,false);achCheck({type:'score',g,val:v})}
-function onFinish(g,v,o){const S=PROG.stats;S.p++;jset('stats',S);dailyHit(g,v,!!o.win,true);achCheck({type:'finish',g,val:v,win:!!o.win,o});syncScore(g,v,o)}
+function onScore(g,v){if(typeof v!=='number')return;dailyHit(g,v,false,false);weeklyHit(g,v,false);achCheck({type:'score',g,val:v})}
+function onFinish(g,v,o){const S=PROG.stats;S.p++;jset('stats',S);dailyHit(g,v,!!o.win,true);weeklyHit(g,v,!!o.win);achCheck({type:'finish',g,val:v,win:!!o.win,o});syncScore(g,v,o)}
 function onOpen(g){const S=PROG.stats;if(!S.t.includes(g.id)){S.t.push(g.id);jset('stats',S);achCheck({type:'open',g})}
+  S.last=g.id;jset('stats',S);paintContinue();
   const c=todayCh();if(c.g===g.id&&!dailyDone())setTimeout(()=>notify('🔥 Испытание дня: '+c.t),500)}
 
 /* ---- Рейтинг ---- */
@@ -1239,9 +1292,9 @@ function homeBtn(){
 document.addEventListener('click',e=>{if(!e.target.closest('[data-home]'))return;if(!inTG||!TG.addToHomeScreen){toast('Работает в Telegram на телефоне');return}try{TG.addToHomeScreen()}catch(e){toast('Обнови Telegram, чтобы добавить')}});
 
 async function progInit(){
-  await Promise.all([jget('stats',PROG.stats),jget('ach',PROG.ach),jget('daily',PROG.daily),jget('sub',PROG.sub)]);
+  await Promise.all([jget('stats',PROG.stats),jget('ach',PROG.ach),jget('daily',PROG.daily),jget('sub',PROG.sub),jget('week',PROG.week)]);
   if(!Array.isArray(PROG.stats.t))PROG.stats.t=[];
-  paintDaily();paintQuick();homeBtn()}
+  paintDaily();paintQuick();homeBtn();paintContinue();paintWeek();paintDuel()}
 
 /* ---- Топ-3 по общим очкам ---- */
 const PODIUM_DEMO={top:[{n:'@maks_k',p:1640},{n:'Лиза',p:1515},{n:'@egor',p:1290}],me:{rank:7,p:860},players:124};
@@ -1267,16 +1320,208 @@ function garland(){
   const L=path.getTotalLength(),n=Math.max(12,Math.round(L/(NY?24:20))),step=L/n;
   for(let k=0;k<n;k++){const pt=path.getPointAtLength(k*step+step/2);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',pt.x.toFixed(1));c.setAttribute('cy',pt.y.toFixed(1));c.setAttribute('r',NY?3.6:2.6);c.setAttribute('class',`b${k%2+1} c${k%4}`);svg.append(c)}}
 addEventListener('resize',garland);setTimeout(garland,0);if(window.ResizeObserver)new ResizeObserver(()=>garland()).observe($('.hero'));
-(function snow(){if(!NY||RM)return;const cv=$('#snow'),x=cv.getContext('2d');let W,H,F=[];const dpr=Math.min(2,devicePixelRatio||1);
-  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}size();addEventListener('resize',size);
-  for(let k=0;k<55;k++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:20+Math.random()*45,w:Math.random()*6,a:.35+Math.random()*.55});
-  let last=performance.now();
-  (function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;
-    if(!$('#stage').classList.contains('on')&&!document.hidden){x.clearRect(0,0,W,H);
-      const dark=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()<'#5';
-      F.forEach(p=>{p.y+=p.s*dt;p.x+=Math.sin(t/1000+p.w)*12*dt;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}
-        x.globalAlpha=p.a;x.fillStyle=dark?'#fff':'#b9cde8';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1}
-    requestAnimationFrame(f)})(last)})();
+(function snow(){
+ if(!NY||RM)return;
+ const canvas=$('#snow'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const stage=$('#stage');
+ let width,height,flakes=[],frame=0,last=0;
+ function resize(){
+  width=innerWidth;
+  height=innerHeight;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.max(24,Math.min(92,Math.round(width*height/7100)));
+  flakes=Array.from({length:count},(_,i)=>{
+   const depth=i%3;
+   return {x:Math.random()*width,y:Math.random()*height,depth,phase:Math.random()*Math.PI*2,
+    radius:.65+depth*.65+Math.random()*.55,speed:14+depth*17+Math.random()*12};
+  });
+ }
+ function draw(time){
+  const dt=last?Math.min(.045,(time-last)/1000):0;
+  last=time;
+  ctx.clearRect(0,0,width,height);
+  for(const flake of flakes){
+   flake.y+=flake.speed*dt;
+   flake.x+=(5+Math.sin(time*.00085+flake.phase)*(8+flake.depth*4))*dt;
+   if(flake.y>height+8){flake.y=-8;flake.x=Math.random()*width}
+   if(flake.x>width+8)flake.x=-8;
+   if(flake.x<-8)flake.x=width+8;
+   ctx.globalAlpha=.30+flake.depth*.18;
+   ctx.fillStyle=flake.depth===2?'#ffffff':'#c0d8ff';
+   ctx.beginPath();
+   ctx.arc(flake.x,flake.y,flake.radius,0,Math.PI*2);
+   ctx.fill();
+   if(flake.depth===2){
+    ctx.globalAlpha=.28;
+    ctx.strokeStyle='#e3f2ff';
+    ctx.beginPath();
+    for(let i=0;i<3;i++){
+     const a=flake.phase+time*.00024+i*Math.PI/3;
+     const dx=Math.cos(a)*flake.radius*1.9,dy=Math.sin(a)*flake.radius*1.9;
+     ctx.moveTo(flake.x-dx,flake.y-dy);
+     ctx.lineTo(flake.x+dx,flake.y+dy);
+    }
+    ctx.stroke();
+   }
+  }
+  ctx.globalAlpha=1;
+  frame=requestAnimationFrame(draw);
+ }
+ function sync(){
+  const paused=document.hidden||stage.classList.contains('on');
+  if(paused){
+   cancelAnimationFrame(frame);
+   frame=0;
+   last=0;
+   ctx.clearRect(0,0,width,height);
+  }else if(!frame)frame=requestAnimationFrame(draw);
+ }
+ resize();
+ sync();
+ addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',sync);
+ new MutationObserver(sync).observe(stage,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ---- Недельный маршрут, продолжение и вызовы ---- */
+const WEEK_GOALS=[
+ ['snake','hi',20,'Собери 20 яблок'],
+ ['circuit','hi',1,'Погаси одно поле'],
+ ['pulse','hi',5,'Повтори цепочку из 5 сигналов'],
+ ['breakout','hi',600,'Набери 600 очков'],
+ ['memory','lo',18,'Найди все пары за 18 ходов'],
+ ['blocks','hi',600,'Набери 600 очков']
+];
+const weekNow=()=>Math.floor((dayNow()+3)/7);
+function weeklyGoals(){
+ const offset=(weekNow()%WEEK_GOALS.length)*2;
+ return [0,1,2].map(i=>WEEK_GOALS[(offset+i)%WEEK_GOALS.length]);
+}
+function weekProgress(){
+ return PROG.week.id===weekNow()&&Array.isArray(PROG.week.done)?PROG.week.done:[];
+}
+function paintWeek(){
+ const done=weekProgress();
+ $('#weekly').innerHTML=`<section class="quest-panel"><div class="quest-heading"><h2>Маршрут недели</h2><strong>${done.length}/3</strong></div>
+  <div class="quest-meter" role="progressbar" aria-label="Маршрут недели" aria-valuenow="${done.length}" aria-valuemax="3"><i style="width:${done.length/3*100}%"></i></div>
+  ${weeklyGoals().map(([id,,,task])=>`<button class="quest-step" data-quick-game="${id}" style="--accent:${G(id).c}"><span>${done.includes(id)?'✓':'◇'}</span><b>${G(id).name}</b><small>${task}</small></button>`).join('')}
+  <p>${done.length===3?'Печать уже в паспорте':'За три задания — зимняя печать в паспорте'}</p></section>`;
+}
+function weeklyHit(g,val,won){
+ if(!Number.isFinite(val))return;
+ const goal=weeklyGoals().find(([id])=>id===g.id);
+ const done=weekProgress();
+ if(!goal||done.includes(g.id))return;
+ const [,direction,target]=goal;
+ if(direction==='hi'?val<target:!won||val>target)return;
+ PROG.week.id=weekNow();
+ PROG.week.done=[...done,g.id];
+ if(PROG.week.done.length===3){
+  PROG.week.seal=true;
+  notify('❄ Маршрут завершён. Зимняя печать в паспорте!');
+  hap('ok');
+ }
+ jset('week',PROG.week);
+ paintWeek();
+}
+function paintContinue(){
+ const last=G(PROG.stats.last)||G(PROG.stats.t.at(-1)),g=last||G('pulse');
+ const best=BEST[g.id];
+ const goal=passportEntries().find(item=>item.game===g);
+ $('#continue').innerHTML=`<button class="continue-game" data-quick-game="${g.id}" style="--accent:${g.c}">
+  <span><small>${last?'Продолжить':'Игра на минуту'}</small><b>${g.name}</b>
+  <span>${Number.isFinite(best)?'Рекорд: '+fmtV(g,best)+' · ':''}${goal.state==='gold'?'Печать получена':goal.goal?.d||g.desc}</span></span><i aria-hidden="true">→</i></button>`;
+}
+
+async function dailyFriends(id){
+ const box=$('#daily-friends');
+ if(!box||!inTG||!CFG.api)return;
+ box.hidden=false;
+ try{
+  const data=await api('/api/top?g='+encodeURIComponent(id));
+  if(!box.isConnected)return;
+  const rows=(Array.isArray(data.friends)?data.friends:[]).filter(row=>!row.me&&Number.isFinite(row.s)).slice(0,3);
+  box.innerHTML=rows.length?`<b>Личные рекорды друзей</b><ul>${rows.map(row=>`<li><span>${esc(row.n||'Игрок')}</span><strong>${esc(fmtV(G(id),row.s))}</strong></li>`).join('')}</ul>`
+   :'<button class="btn ghost" data-invite>Позвать друга в рейтинг</button>';
+ }catch(error){if(box.isConnected)box.textContent='Рекорды друзей сейчас недоступны'}
+}
+let dailyFriendGame;
+function paintDailyFriends(g){
+ if(g===dailyFriendGame)return;
+ dailyFriendGame=g;
+ $('#daily-rivals').innerHTML='<div id="daily-friends" class="daily-friends" hidden></div>';
+ dailyFriends(g);
+}
+
+const DUEL_IDS=['pulse','circuit'];
+let activeDuel=null;
+function duelRandom(seed){
+ let state=seed>>>0;
+ return ()=>{
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  return state/4294967296;
+ };
+}
+function readDuel(){
+ const token=TG?.initDataUnsafe?.start_param||new URLSearchParams(location.hash.slice(1)).get('challenge')||'';
+ const match=/^duel_(pulse|circuit)_([0-9a-z]{1,7})_([0-9a-z]{1,6})$/.exec(token);
+ if(!match)return null;
+ const seed=parseInt(match[2],36),score=parseInt(match[3],36);
+ return seed<=4294967295&&score<=1000000?{id:match[1],seed,score}:null;
+}
+function duelSummary(result){
+ if(!result||!Number.isFinite(result.score))return '';
+ return result.score===result.target?'Ничья':result.score>result.target?'Ты выиграл!':'Друг пока впереди';
+}
+function paintDuel(){
+ const duel=readDuel();
+ if(!duel){$('#duel').replaceChildren();return}
+ const game=G(duel.id);
+ $('#duel').innerHTML=`<section class="quest-panel incoming-duel">
+ <div class="quest-heading"><h2>Вызов от друга</h2><strong>${duel.score}</strong></div>
+ <p>${game.name} · результат, который нужно побить</p>
+ ${!inTG&&CFG.bot?'<a class="btn" id="duel-telegram">Открыть в Telegram</a>':'<button class="btn" data-accept-duel>Принять вызов</button>'}</section>`;
+ if($('#duel-telegram'))$('#duel-telegram').href=duelTelegramLink(duel);
+}
+function duelToken({id,seed,score}){
+ return `duel_${id}_${seed.toString(36)}_${score.toString(36)}`;
+}
+function duelTelegramLink(duel){
+ return `https://t.me/${CFG.bot}?startapp=${duelToken(duel)}`;
+}
+function shareDuel(duel){
+ const url=new URL(location.href);
+ url.hash='challenge='+duelToken(duel);
+ const text=`${G(duel.id).name} · мой результат ${duel.score}. Сыграй тот же вызов!`;
+ if(inTG&&CFG.bot){
+  const link=duelTelegramLink(duel);
+  try{TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text))}
+  catch(error){showDuelLink(link)}
+ }else if(navigator.share){
+  navigator.share({text,url:url.href}).catch(error=>{if(error.name!=='AbortError')showDuelLink(url.href)});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(url.href).then(()=>toast('Ссылка на вызов скопирована'),()=>showDuelLink(url.href));
+ }else showDuelLink(url.href);
+}
+function showDuelLink(url){
+ sheet('<h2>Ссылка на вызов</h2><input class="duel-link" readonly aria-label="Ссылка на вызов">');
+ const input=$('.duel-link');
+ input.value=url;
+ input.select();
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-quick-game]');
+ if(button)openGame(button.dataset.quickGame);
+ if(e.target.closest('[data-accept-duel]')){
+  const duel=readDuel();
+  if(duel)openGame(duel.id,duel);
+ }
+});
+addEventListener('hashchange',paintDuel);
 
 function passportEntries(){
  return GAMES.map(game=>{
@@ -1290,6 +1535,7 @@ function passportEntries(){
 }
 function passportSheet(){
  sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Паспорт игрока</h2><p class="lead" id="pass-count">Загружаю прогресс…</p></div>
+  ${PROG.week.seal?'<p class="week-seal">❄ Зимняя печать · маршрут недели пройден</p>':''}
   <div class="pass-actions pass-share-top" hidden><button class="btn full" data-pass-preview>Поделиться паспортом</button></div>
   <div id="pass-grid" class="pass-grid"></div>`);
  const grid=$('#pass-grid');
@@ -1344,7 +1590,7 @@ function passportPreview(){
   label(best===null?game.name:`${game.name} · ${fmtV(game,best)}`,y+80,24,'#ddd6fe',500,88,540);
  });
  if(!featured.length)label('Первые штампы ещё впереди',510,31,'#ddd6fe');
- label('Мои игры и личные рекорды',884,24,'#c4b5fd',500);
+ label(PROG.week.seal?'❄ Зимняя печать · маршрут недели':'Мои игры и личные рекорды',884,24,'#c4b5fd',500);
  sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Карточка для друзей</h2></div>
   <div id="pass-picture"></div><div class="pass-actions pass-share"><button class="btn ghost" data-open="passport">К паспорту</button>
   <button class="btn ghost" data-pass-save disabled>Сохранить PNG</button><button class="btn" data-pass-send hidden>Отправить</button>
