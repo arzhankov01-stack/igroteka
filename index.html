@@ -283,8 +283,6 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 .pp.empty{opacity:.45}
 .pp.featured .pav{border:2px solid #facc65;box-shadow:0 0 16px #fbbf2466}
 .pp.featured span{color:var(--ink)}
-.pass-legend{display:grid;gap:4px;padding:14px;margin:12px 0;border-radius:16px;border:1px solid #ba8f39;background:linear-gradient(115deg,#3b2819,#221d3a);color:#fff3cb}
-.pass-legend small{color:#f7d99a}
 @media(prefers-reduced-motion:reduce){.pod::before{animation:none}}
 .pod-telegram{display:block;width:max-content;max-width:100%;margin:8px auto;color:var(--ink);font-size:13px;font-weight:700}
 .podme{margin-top:10px;font-size:13px;font-weight:700;color:var(--mute)}
@@ -392,6 +390,56 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 .ny .drift{opacity:.85}
 @media (hover:hover){.continue-game:hover,.quest-step:hover{border-color:var(--accent)}}
 @media(prefers-reduced-motion:reduce){.quest-meter i{transition:none}}
+/* Reflective passport cover, stamps and arcade cabinets */
+.foil-frame{perspective:840px;margin:12px 0;--foil:183 118 255}
+.foil-frame.legend{--foil:255 192 76}
+.passport-cover{
+ position:relative;isolation:isolate;overflow:hidden;text-align:left;
+ display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+ min-height:158px;padding:17px 19px;border-radius:22px;border:1px solid rgb(var(--foil)/.72);
+ color:#fff;background:radial-gradient(ellipse at 85% 12%,#594087,#242240 55%,#161628);
+ box-shadow:0 12px 24px #100a292e,inset 0 0 0 1px #fff2;
+}
+.legend .passport-cover{background:radial-gradient(ellipse at 82% 18%,#634321,#30233b 53%,#1d172e);color:#fff3cb}
+.passport-cover::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid rgb(var(--foil)/.4);border-radius:16px;pointer-events:none}
+.passport-cover small{font-size:11px;letter-spacing:.07em;color:#e4d7ff}
+.legend .passport-cover small{color:#f7d99a}
+.passport-cover strong{font-size:clamp(20px,5.5vw,29px);line-height:1.04;max-width:76%;overflow-wrap:anywhere}
+.passport-cover .cover-count{font-size:13px;font-weight:700;color:inherit}
+.cover-medallion{
+ position:absolute;right:17px;top:17px;display:grid;place-items:center;
+ width:48px;height:48px;border-radius:15px;
+ background:linear-gradient(145deg,#fff1bf,#ad7bf3 62%,#7c3aed);color:#21133a;font-size:28px;
+ box-shadow:0 0 24px rgb(var(--foil)/.42);pointer-events:none
+}
+.legend .cover-medallion{background:linear-gradient(145deg,#ffefae,#d69838 62%,#93622d);color:#3a2615}
+.pass-tilt{display:block;width:max-content;max-width:100%;margin:0 auto 10px;padding:8px 13px;border-radius:12px;background:var(--bg);color:var(--ink);font-size:12px;min-height:44px}
+.pass-tilt[hidden]{display:none}
+.pass-tilt[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a78bfa}
+.share-foil{width:min(100%,360px);margin:12px auto}
+#pass-picture canvas{width:100%;margin:0}
+.foil-image{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;box-shadow:0 10px 24px #100a2937}
+[data-foil]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .foil-frame>.foil-surface,.cab[data-foil],.quick .pass-entry[data-foil],.pass-stamp[data-foil]{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease}
+ [data-foil].foil-active>.foil-surface,
+ [data-foil].foil-active:is(.cab,.pass-entry,.pass-stamp):not(:active){
+  transform:perspective(840px) rotateX(var(--foil-rx,0deg)) rotateY(var(--foil-ry,0deg));
+  transition:transform .11s ease-out,box-shadow .24s ease;
+ }
+ .quick .pass-entry{position:relative;isolation:isolate;overflow:hidden}
+ .foil-surface::after,.pass-entry[data-foil]::after,.cab .scr::after,.pass-stamp[data-foil]::before{
+  content:"";position:absolute;z-index:2;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse at var(--foil-x,50%) var(--foil-y,50%),#fff6 0%,rgb(var(--foil,174 139 255)/.31) 28%,transparent 66%);
+  opacity:0;transition:opacity .28s ease
+ }
+ .foil-active>.foil-surface::after,.foil-active.pass-entry::after,.foil-active .scr::after,.foil-active.pass-stamp::before,
+ .pass-entry:focus-visible::after,.cab:focus-visible .scr::after,.pass-stamp:focus-visible::before{opacity:1}
+ .passport-cover .cover-medallion{transition:transform .22s ease}
+ .foil-active .cover-medallion{transform:translate(var(--foil-med-x,0px),var(--foil-med-y,0px))}
+ .foil-sweep{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(112deg,transparent 36%,#b5a3ff17 45%,#fff5 50%,rgb(var(--foil)/.24) 55%,transparent 64%);animation:cover-sweep 1.15s .16s both}
+ @keyframes cover-sweep{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
+}
 </style>
 </head>
 <body>
@@ -416,7 +464,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
   <div id="daily"></div>
   <div id="daily-rivals"></div>
   <div id="weekly"></div>
-  <div class="quick"><button class="pass-entry" data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
+  <div class="quick"><button class="pass-entry" data-foil data-open="passport"><i>🎟</i><b>Паспорт игрока</b><span>Игры, штампы и карточка для друзей</span></button><button data-open="ach"><i>🏅</i><b>Достижения</b><span id="achN">&nbsp;</span></button><button data-open="top"><i>🏆</i><b>Рейтинг</b><span>Все и друзья</span></button></div>
   <div id="home"></div>
   <div class="sec"><h2>Игры · 20</h2><span id="secHint">Нажми, чтобы играть</span></div>
   <div class="grid" id="grid"></div>
@@ -480,7 +528,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pay]'))pay();if
 /* ================= paywall ================= */
 const STAR='<svg class="bigstar" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff9f00"/></linearGradient></defs><path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.2 29.4L50 71.3 23.6 86.3l6.2-29.4L7.5 36.7l29.9-3.3z" fill="url(#sg)" stroke="#c97800" stroke-width="3" stroke-linejoin="round"/><path d="M38 40l4 4M58 40l-4 4" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/><path d="M40 56q10 8 20 0" fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"/></svg>';
 function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');stopPassportTilt();releasePointerFoil()}
 $('#shade').addEventListener('click',closeSheet);
 function paywall(){
   if(ACC.state==='outside')return sheet(`<h2>Откройте в Telegram</h2><p class="lead">Игры и подписка работают внутри Telegram.</p>${CFG.bot?`<a class="btn full" href="https://t.me/${CFG.bot}">Открыть @${CFG.bot}</a>`:''}`);
@@ -1622,19 +1670,135 @@ function passportEntries(){
   return {game,best,goal:earned||goals[0],state:earned?'gold':tried?'played':'new'};
  });
 }
+/* Cosmetic motion stays separate from clicks, scrolling and game controls. */
+const foilPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let pointerFoil=null,foilFrameId=0,pointerPosition=null;
+let tiltEnabled=false,tiltOrigin=null,tiltFrameId=0,tiltPosition=null,tiltedFoil=null;
+
+function setFoil(element,x,y){
+ const limit=value=>Math.max(0,Math.min(1,value));
+ x=limit(x);
+ y=limit(y);
+ const range=element.classList.contains('foil-frame')?18:8;
+ element.style.setProperty('--foil-x',x*100+'%');
+ element.style.setProperty('--foil-y',y*100+'%');
+ element.style.setProperty('--foil-rx',((.5-y)*range).toFixed(2)+'deg');
+ element.style.setProperty('--foil-ry',((x-.5)*range).toFixed(2)+'deg');
+ element.style.setProperty('--foil-med-x',((x-.5)*12).toFixed(1)+'px');
+ element.style.setProperty('--foil-med-y',((y-.5)*12).toFixed(1)+'px');
+ element.classList.add('foil-active');
+}
+function releasePointerFoil(){
+ cancelAnimationFrame(foilFrameId);
+ foilFrameId=0;
+ pointerFoil?.classList.remove('foil-active');
+ pointerFoil=null;
+}
+function movePointerFoil(event){
+ if(foilPreference.matches)return;
+ const target=event.target.closest?.('[data-foil]');
+ if(target!==pointerFoil)releasePointerFoil();
+ if(!target)return;
+ pointerFoil=target;
+ pointerPosition={x:event.clientX,y:event.clientY};
+ if(foilFrameId)return;
+ foilFrameId=requestAnimationFrame(()=>{
+  foilFrameId=0;
+  if(!pointerFoil?.isConnected)return;
+  const rect=pointerFoil.getBoundingClientRect();
+  if(rect.width&&rect.height)setFoil(pointerFoil,(pointerPosition.x-rect.left)/rect.width,(pointerPosition.y-rect.top)/rect.height);
+ });
+}
+document.addEventListener('pointermove',movePointerFoil,{passive:true});
+document.addEventListener('pointerdown',movePointerFoil,{passive:true});
+document.addEventListener('pointerout',event=>{
+ if(pointerFoil&&(!event.relatedTarget||!pointerFoil.contains(event.relatedTarget)))releasePointerFoil();
+});
+for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
+ if(e.pointerType!=='mouse')releasePointerFoil();
+},{passive:true});
+function onPassportTilt(event){
+ if(foilPreference.matches||document.hidden||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
+ const target=$('#sheet.on .foil-frame');
+ if(!target||target===pointerFoil)return;
+ const quarter=(screen.orientation?.angle||window.orientation||0)*Math.PI/180;
+ const horizontal=event.gamma*Math.cos(quarter)+event.beta*Math.sin(quarter);
+ const vertical=event.beta*Math.cos(quarter)-event.gamma*Math.sin(quarter);
+ if(!tiltOrigin||tiltOrigin.target!==target)tiltOrigin={target,horizontal,vertical};
+ tiltPosition={target,x:.5+(horizontal-tiltOrigin.horizontal)/40,y:.5+(vertical-tiltOrigin.vertical)/40};
+ if(tiltFrameId)return;
+ tiltFrameId=requestAnimationFrame(()=>{
+  tiltFrameId=0;
+  const {target,x,y}=tiltPosition;
+  if(!target.closest('#sheet.on')||pointerFoil===target)return;
+  if(tiltedFoil!==target)tiltedFoil?.classList.remove('foil-active');
+  tiltedFoil=target;
+  setFoil(target,x,y);
+ });
+}
+function stopPassportTilt(){
+ tiltEnabled=false;
+ removeEventListener('deviceorientation',onPassportTilt);
+ cancelAnimationFrame(tiltFrameId);
+ tiltFrameId=0;
+ tiltOrigin=null;
+ tiltedFoil?.classList.remove('foil-active');
+ tiltedFoil=null;
+}
+function paintTiltButton(){
+ const button=$('[data-pass-tilt]');
+ if(!button)return;
+ button.hidden=foilPreference.matches||!matchMedia('(pointer:coarse)').matches||!('DeviceOrientationEvent' in window);
+ button.textContent=tiltEnabled?'Выключить наклон телефона':'Включить наклон телефона';
+ button.setAttribute('aria-pressed',String(tiltEnabled));
+}
+async function togglePassportTilt(button){
+ if(tiltEnabled){stopPassportTilt();paintTiltButton();return}
+ try{
+  const permission=window.DeviceOrientationEvent?.requestPermission;
+  if(typeof permission==='function'&&await permission.call(window.DeviceOrientationEvent)!=='granted'){
+   toast('Можно наклонять карточку пальцем');
+   return;
+  }
+  if(!button.closest('#sheet.on')||foilPreference.matches)return;
+  tiltEnabled=true;
+  tiltOrigin=null;
+  addEventListener('deviceorientation',onPassportTilt,{passive:true});
+  paintTiltButton();
+ }catch(error){toast('Наклон телефоном недоступен. Попробуй провести пальцем.')}
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-pass-tilt]');
+ if(button)togglePassportTilt(button);
+});
+foilPreference.addEventListener('change',()=>{
+ if(foilPreference.matches){releasePointerFoil();stopPassportTilt()}
+ paintTiltButton();
+});
+
 function passportSheet(){
- sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Паспорт игрока</h2><p class="lead" id="pass-count">Загружаю прогресс…</p></div>
-  ${hasLegendPassport()?`<div class="pass-legend"><small>@${FEATURED_PLAYER} · максимальный уровень</small><strong>👑 ${LEGEND_TITLE}</strong></div>`:''}
+ const legend=hasLegendPassport();
+ sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Паспорт игрока</h2></div>
+  <div class="foil-frame ${legend?'legend':''}" data-foil>
+   <div class="passport-cover foil-surface ${legend?'pass-legend':''}">
+    <small>${legend?'@'+FEATURED_PLAYER+' · максимальный уровень':'ИГРОТЕКА'}</small>
+    <strong>${legend?LEGEND_TITLE:'Паспорт игрока'}</strong>
+    <span class="cover-count" id="pass-count">Загружаю прогресс…</span>
+    <span class="cover-medallion" aria-hidden="true">${legend?'♛':'✦'}</span><span class="foil-sweep" aria-hidden="true"></span>
+   </div>
+  </div>
+  <button type="button" class="pass-tilt" data-pass-tilt aria-pressed="false" hidden>Включить наклон телефона</button>
   ${PROG.week.seal?'<p class="week-seal">❄ Зимняя печать · маршрут недели пройден</p>':''}
   <div class="pass-actions pass-share-top" hidden><button class="btn full" data-pass-preview>Поделиться паспортом</button></div>
   <div id="pass-grid" class="pass-grid"></div>`);
+ paintTiltButton();
  const grid=$('#pass-grid');
  Promise.all([passportReady,...GAMES.map(g=>BEST[g.id]===undefined?loadBest(g):null)]).then(()=>{
   if(!grid.isConnected)return;
   const entries=passportEntries();
   const total=entries.filter(item=>item.state==='gold').length;
   $('#pass-count').textContent=`Освоено ${total} из ${entries.length} игр`;
-  grid.innerHTML=entries.map(({game,best,goal,state},i)=>`<button class="pass-stamp ${state}" data-pass-game="${game.id}" style="--stamp:${game.c};--delay:${Math.min(i,8)*28}ms">
+  grid.innerHTML=entries.map(({game,best,goal,state},i)=>`<button class="pass-stamp ${state}" data-foil data-pass-game="${game.id}" style="--stamp:${game.c};--delay:${Math.min(i,8)*28}ms">
    <small>${state==='gold'?'Освоено':state==='played'?'Попробовано':'Не сыграно'}</small><b>${game.name}</b>
    <span>${best===null?'': 'Рекорд: '+fmtV(game,best)}</span><span>${goal?.d||''}</span>
    </button>`).join('');
@@ -1684,10 +1848,12 @@ function passportPreview(){
  if(!featured.length)label('Первые штампы ещё впереди',510,31,'#ddd6fe');
  label(PROG.week.seal?'❄ Зимняя печать · маршрут недели':'Мои игры и личные рекорды',884,24,'#c4b5fd',500);
  sheet(`<div class="pass-head"><button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button><h2>Карточка для друзей</h2></div>
-  <div id="pass-picture"></div><div class="pass-actions pass-share"><button class="btn ghost" data-open="passport">К паспорту</button>
+  <div class="foil-frame share-foil ${legend?'legend':''}" data-foil><div id="pass-picture" class="foil-surface foil-image"><span class="foil-sweep" aria-hidden="true"></span></div></div>
+  <button type="button" class="pass-tilt" data-pass-tilt aria-pressed="false" hidden>Включить наклон телефона</button><div class="pass-actions pass-share"><button class="btn ghost" data-open="passport">К паспорту</button>
   <button class="btn ghost" data-pass-save disabled>Сохранить PNG</button><button class="btn" data-pass-send hidden>Отправить</button>
   ${inTG&&CFG.bot?'<button class="btn ghost" data-invite>Отправить приглашение</button>':''}</div>`);
  $('#pass-picture').append(canvas);
+ paintTiltButton();
  const save=$('[data-pass-save]'),send=$('[data-pass-send]');
  canvas.toBlob(blob=>{
   if(!blob||!save.isConnected)return;
@@ -1714,7 +1880,7 @@ function passportPreview(){
 /* ================= menu ================= */
 const LOCK='<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const ORDER=['2048','blocks','veggie','tetris','snake','jumper','rocket','breakout','word','sudoku','memory','mines','battle','ttt','fifteen','reaction','clicker','nim','pulse','circuit'];GAMES.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
-$('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
+$('#grid').innerHTML=GAMES.map((g,i)=>`<button class="cab" data-foil data-g="${g.id}" style="--c:${g.c};--c2:${g.c2};animation-delay:${Math.min(i,8)*60}ms"><div class="scr">${g.art}</div><span class="lock">${LOCK}</span><h3>${g.name}</h3><p>${g.desc}</p><div class="best" id="best_${g.id}">&nbsp;</div></button>`).join('');
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cab');if(c)openGame(c.dataset.g)});
 async function paintBest(){for(const g of GAMES){const v=BEST[g.id]!==undefined?BEST[g.id]:await loadBest(g);const e=$('#best_'+g.id);if(e)e.textContent=v==null?'Ещё не играл':(g.lower?'Лучшее: ':'Рекорд: ')+(g.fmt?g.fmt(v):v)}}
 paintBest();paintPodium(true);checkAccess().then(paintDaily);const passportReady=progInit();
